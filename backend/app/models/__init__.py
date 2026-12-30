@@ -1,0 +1,141 @@
+"""TRACEROOT 2.0 SQLAlchemy 2.x domain models registry."""
+
+from app.db.base import Base
+from app.models.auth import EmployeeInvitation, LoginAttempt, UserSession
+from app.models.commercial import MachineProfile, MaterialRate, Quotation, QuotationLine
+from app.models.cutting import CuttingInput, CuttingOperation, CuttingOutput
+from app.models.engineering import (
+    ComponentDesign,
+    DrawingRevision,
+    EngineeringDrawing,
+    NestingJob,
+)
+from app.models.production import (
+    CustomerEnquiry,
+    DispatchRecord,
+    FactoryFeedback,
+    JobCard,
+    ProductionOrder,
+    SalesOrder,
+)
+from app.models.inventory_ops import (
+    InventoryReservation,
+    LocationTransfer,
+    LowStockThreshold,
+    MaterialIssue,
+    MaterialLocationBalance,
+    MaterialReturn,
+    QuarantineLot,
+    QuarantineResolution,
+    ScrapRecord,
+    TransactionReversal,
+)
+from app.models.master_data import MaterialGrade, StorageLocation, Warehouse
+from app.models.material import (
+    GoodsReceipt,
+    MaterialBatch,
+    MaterialGenealogy,
+    MaterialItem,
+    StockLedgerEntry,
+)
+from app.models.organization import (
+    Organization,
+    OrganizationMembership,
+    Role,
+    RoleAssignment,
+    User,
+)
+from app.models.party import Customer, Supplier
+from app.models.product import (
+    Assembly,
+    AssemblyWorkOrder,
+    AssignmentHistory,
+    BomItem,
+    BomRevision,
+    Product,
+    ProductAssignment,
+    ProductInstance,
+)
+from app.models.quality import (
+    Document,
+    DocumentLink,
+    Inspection,
+    InspectionTemplate,
+    NonConformanceReport,
+)
+from app.models.traceability import (
+    AuditLog,
+    IdentifierExportEvent,
+    IdentifierSequence,
+    LabelTemplate,
+    QRIdentifier,
+    QRScanEvent,
+)
+
+__all__ = [
+    "Assembly",
+    "AssemblyWorkOrder",
+    "AssignmentHistory",
+    "AuditLog",
+    "Base",
+    "BomItem",
+    "BomRevision",
+    "ComponentDesign",
+    "Customer",
+    "CustomerEnquiry",
+    "CuttingInput",
+    "CuttingOperation",
+    "CuttingOutput",
+    "DispatchRecord",
+    "Document",
+    "DocumentLink",
+    "DrawingRevision",
+    "EmployeeInvitation",
+    "EngineeringDrawing",
+    "FactoryFeedback",
+    "JobCard",
+    "MachineProfile",
+    "MaterialRate",
+    "NestingJob",
+    "ProductionOrder",
+    "Quotation",
+    "QuotationLine",
+    "SalesOrder",
+    "GoodsReceipt",
+    "IdentifierExportEvent",
+    "IdentifierSequence",
+    "Inspection",
+    "InspectionTemplate",
+    "InventoryReservation",
+    "LabelTemplate",
+    "LocationTransfer",
+    "LoginAttempt",
+    "LowStockThreshold",
+    "MaterialBatch",
+    "MaterialGenealogy",
+    "MaterialGrade",
+    "MaterialIssue",
+    "MaterialItem",
+    "MaterialLocationBalance",
+    "MaterialReturn",
+    "NonConformanceReport",
+    "Organization",
+    "OrganizationMembership",
+    "Product",
+    "ProductAssignment",
+    "ProductInstance",
+    "QRIdentifier",
+    "QRScanEvent",
+    "QuarantineLot",
+    "QuarantineResolution",
+    "Role",
+    "RoleAssignment",
+    "ScrapRecord",
+    "StockLedgerEntry",
+    "StorageLocation",
+    "Supplier",
+    "TransactionReversal",
+    "User",
+    "UserSession",
+    "Warehouse",
+]

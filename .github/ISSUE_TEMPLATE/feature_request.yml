@@ -1,0 +1,25 @@
+name: Feature Request
+description: Propose a new feature or improvement for TRACEROOT 2.0
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Manufacturing Problem
+      description: Describe the MSME workflow problem this solves.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Data / Migration / Security Impact
+      placeholder: "Does this change database schema, permissions, or financial calculations?"
+    validations:
+      required: false

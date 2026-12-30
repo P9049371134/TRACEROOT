@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-steel-bg text-ink font-sans text-sm leading-relaxed antialiased;
+  }
+
+  .dark body {
+    @apply bg-[#0f172a] text-[#e2e8f0];
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@media print {
+  body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body:has(.history-report) :is(aside, header, a[href="#main-content"]) { display: none; }
+  body:has(.history-report) div:has(> #main-content) { padding: 0; min-height: auto; }
+  .history-report .overflow-x-auto { overflow: visible; }
+  .history-report td, .history-report th { padding: 5px; overflow-wrap: anywhere; }
+  .history-report table { table-layout: fixed; font-size: 10px; }
+  .history-report tr { break-inside: avoid; }
+}

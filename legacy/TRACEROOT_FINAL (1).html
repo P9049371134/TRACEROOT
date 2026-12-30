@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACEROOT – Material Traceability</title>
+<!-- External libraries (CDN). Internet access is needed the first time to load them:
+     qrcode-generator (QR creation) and jsQR (camera/image decoding fallback). -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root{--navy:#1b2533;--navy2:#26334a;--steel:#e4e8ee;--steel2:#c9d0da;--bg:#f3f5f8;--ink:#1d2430;--mut:#667085;--orange:#2f6fb5;--orange2:#245a96;--ok:#1e8e4e;--warn:#b7791f;--err:#c53030;--blue:#2b6cb0;--pur:#6b46c1;--line:#d6dce5}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}h3{font-size:15px;margin:0}
+a{color:var(--blue);cursor:pointer;text-decoration:none}a:hover{text-decoration:underline}
+.sidebar{position:fixed;inset:0 auto 0 0;width:236px;background:var(--navy);color:#cfd6e2;display:flex;flex-direction:column;z-index:20;transition:transform .2s}
+.brand{padding:16px 18px;border-bottom:1px solid #2f3c54}.brand b{color:#fff;font-size:18px;letter-spacing:1.5px}.brand small{display:block;color:#8e9bb3;font-size:11px;margin-top:2px}
+.nav{flex:1;overflow:auto;padding:8px 0}
+.nav a{display:flex;gap:10px;align-items:center;padding:9px 18px;color:#cfd6e2;border-left:3px solid transparent;text-decoration:none}
+.nav a:hover{background:var(--navy2)}.nav a.on{background:var(--navy2);color:#fff;border-left-color:var(--orange)}
+.nav .ic{width:18px;text-align:center;opacity:.85}
+.sfoot{padding:12px 18px;font-size:11px;color:#8e9bb3;border-top:1px solid #2f3c54}
+.main{margin-left:236px;min-height:100vh}
+.top{display:flex;gap:12px;align-items:center;padding:10px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top .burger{display:none}.top .sp{flex:1}.top input{width:260px;max-width:40vw}
+.demo-tag{background:#fff3e0;color:var(--orange2);border:1px solid #f4c58d;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600}
+#view{padding:22px;max-width:1400px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.stat{background:#fff;border:1px solid var(--line);border-top:3px solid var(--steel2);border-radius:6px;padding:12px 14px}
+.stat .v{font-size:22px;font-weight:700}.stat .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.stat .s{color:var(--mut);font-size:12px}
+.stat.or{border-top-color:var(--orange)}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:4px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--orange2)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--steel2)}.btn.ghost:hover{background:var(--steel)}
+.btn.dark{background:var(--navy)}.btn.danger{background:var(--err)}.btn.sm{padding:3px 9px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--steel);text-align:left;padding:7px 9px;font-size:12px;text-transform:uppercase;letter-spacing:.3px;color:#3a4558;white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid #edf0f4;vertical-align:top}tr:hover td{background:#fafbfc}
+.tw{overflow-x:auto}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap;background:#e4e8ee;color:#3a4558}
+.b-ok{background:#def5e7;color:#14693a}.b-warn{background:#fdf0d2;color:#8a5a0b}.b-err{background:#fde0e0;color:#9b1c1c}.b-blue{background:#dbeafe;color:#1e4e8c}.b-pur{background:#eadffd;color:#4c2a9c}
+.mut{color:var(--mut)}.small{font-size:12px}.req{color:var(--err)}.right{text-align:right}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:end}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--steel2);border-radius:4px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #a9c8ec;border-color:var(--orange)}
+input[type=checkbox]{width:auto}.chk{display:flex;gap:6px;align-items:center;width:auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#3a4558;font-weight:600}
+label.f.wide{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:0 0 14px;padding:12px}legend{font-weight:700;font-size:12px;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;padding:0 6px}
+.errbox{background:#fde8e8;border:1px solid #f5b5b5;color:#8f1d1d;border-radius:4px;padding:8px 12px;margin-bottom:12px}.errbox ul{margin:4px 0 0 18px;padding:0}
+.note{background:#eef3fa;border:1px solid #c7d6ec;border-radius:4px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+.note.warn{background:#fff7e6;border-color:#f1d29a}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px}
+.kv div span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}.kv div b{font-weight:600;word-break:break-word}
+.overlay{position:fixed;inset:0;background:rgba(15,22,34,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:8px;width:100%;max-width:760px;box-shadow:0 12px 40px rgba(0,0,0,.3)}.modal.sm{max-width:440px}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.mh button{border:0;background:none;font-size:18px;cursor:pointer}
+.mb{padding:16px}.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;padding:10px 14px;border-radius:5px;max-width:360px;box-shadow:0 4px 14px rgba(0,0,0,.25)}.toast.err{background:var(--err)}.toast.ok{background:var(--ok)}
+.tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid var(--line)}.tabs button{border:0;background:none;padding:8px 14px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}.tabs button.on{color:var(--ink);border-bottom-color:var(--orange)}
+.tree,.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px dashed var(--steel2)}.tree{border:0;padding-left:0}
+.tree li{margin:5px 0;position:relative}.tree .node{font-weight:600;padding:1px 6px;border-radius:3px;background:var(--steel)}.tree .node.hl{background:var(--orange);color:#fff}
+.path{font-family:Consolas,monospace;font-size:12.5px;background:#f6f7f9;border:1px solid var(--line);border-radius:4px;padding:5px 8px;margin:3px 0;overflow-x:auto;white-space:nowrap}
+.qrbox{display:inline-block;text-align:center;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}.qrbox .qid{font-family:Consolas,monospace;font-weight:700;margin-top:4px;word-break:break-all;max-width:220px}
+.qrbox .qpl{font-size:10px;color:var(--mut);max-width:220px;word-break:break-all}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0}.bar .bl{width:90px;font-size:12px}.bar .bb{flex:1;background:var(--steel);border-radius:3px;height:14px}.bar .bb i{display:block;height:100%;background:var(--navy2);border-radius:3px}
+video#scan-video{width:100%;max-width:420px;background:#000;border-radius:6px;display:none}
+.warn-text{color:var(--err);font-weight:600}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}.pq{page-break-inside:avoid;display:inline-block;margin:10px;text-align:center;border:1px solid #000;padding:8px}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}body.navopen .sidebar{transform:none}.main{margin-left:0}.top .burger{display:inline-block}#view{padding:14px}}
+
+.top{flex-wrap:wrap}
+.rolesw{display:flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border-radius:6px;padding:4px 8px;border:1px solid #3a4a68}
+.rolesw span{font-size:11px;color:#9fb0cc;white-space:nowrap}.rolesw select{width:auto;padding:4px 6px;font-weight:600;max-width:46vw}
+.rolesw small{font-size:10px;color:#9fb0cc}
+#rolebar{margin:0;padding:6px 22px;background:#e9eef6;border-bottom:1px solid var(--line);font-size:12px;color:#33405a}
+.locked{opacity:.45;cursor:not-allowed!important;filter:grayscale(.5)}
+.ai-card{border-left:4px solid var(--orange);margin-bottom:16px}.aih{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.aimode{border:1px solid var(--line);border-left:4px solid var(--warn);background:#fffaf0;padding:8px 12px;border-radius:4px;margin-bottom:12px}
+.aimode.remote{border-left-color:var(--blue);background:#f1f7fe}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{border:1px solid var(--steel2);background:#fff;border-radius:16px;padding:5px 12px;font:inherit;cursor:pointer}.chip:hover{background:var(--steel)}.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.finding{border:1px solid var(--line);border-left:4px solid var(--steel2);border-radius:5px;padding:10px 12px;margin:10px 0;background:#fff}
+.finding.s-High{border-left-color:var(--err)}.finding.s-Medium{border-left-color:var(--warn)}.finding.s-Low{border-left-color:var(--blue)}
+.finding .fh{display:flex;gap:8px;align-items:center}.finding ul{margin:4px 0 0;padding-left:18px}
+.disc{background:#f6f7f9;border:1px dashed var(--steel2);padding:8px 12px;border-radius:4px;font-size:12px;margin-top:12px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--steel2);border-top-color:var(--orange);border-radius:50%;animation:sp 1s linear infinite;vertical-align:middle}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:900px){#rolebar{padding:6px 14px}.rolesw small{display:none}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><b>TRACEROOT</b><small>Material traceability &amp; genealogy</small></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sfoot" id="sfoot"></div>
+</aside>
+<div class="main">
+  <div class="top">
+    <button class="btn ghost burger" onclick="document.body.classList.toggle('navopen')">☰</button>
+    <div class="rolesw" title="Demo role switcher – not real authentication"><span>Demo role</span><select id="role-sel" aria-label="Demo role switcher (not real authentication)" onchange="setRole(this.value)"></select><small>demo switcher · not login</small></div><b id="page-title"></b><span id="demo-tag"></span><span class="sp"></span>
+    <input id="quick" placeholder="Quick lookup: Material ID" list="dl-all" onkeydown="if(event.key==='Enter')quickLookup()">
+    <button class="btn dark sm" onclick="quickLookup()">Find</button>
+  </div>
+  <div id="rolebar"></div>
+  <div id="view"></div>
+</div>
+<datalist id="dl-all"></datalist>
+<div class="overlay" id="modal" hidden><div class="modal" id="modal-box"><div class="mh"><h3 id="m-title"></h3><button onclick="closeModal()" aria-label="Close">✕</button></div><div class="mb" id="m-body"></div></div></div>
+<div class="overlay" id="confirm" hidden><div class="modal sm"><div class="mh"><h3>Please confirm</h3></div><div class="mb"><p id="c-msg"></p><div class="mf"><button class="btn ghost" id="c-no">Cancel</button><button class="btn danger" id="c-yes">Confirm</button></div></div></div></div>
+<div id="toasts"></div>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   TRACEROOT – prototype. Single source of truth: DB (persisted in LocalStorage)
+   Sections: constants · storage · utils · domain logic · QR · views · UI glue
+   ===================================================================== */
+
+/* ---------------- constants ---------------- */
+const LS_KEY = 'traceroot.v1';
+const CATS = ['plate','pipe','rod','beam','other'];
+const UNITS = ['kg','tonne','pcs','m'];
+const QSTAT = ['Pending','Passed','Conditional','Failed','On Hold'];
+const CERT_ST = ['Missing','Awaiting verification','Verified'];
+const PROCS = ['Plasma cutting','Oxy-fuel cutting','Laser cutting','Water-jet cutting','Band saw','Shearing','Other'];
+const PROD_ST = ['Planned','In fabrication','Assembly','Inspection','Completed','On hold'];
+const INSP_RES = ['Pass','Conditional','Fail','Pending'];
+const INSP_TYPES = ['Visual','Dimensional','Ultrasonic testing','Magnetic particle','Dye penetrant','Hardness test','Chemical / PMI check','Other'];
+const RES2Q = {Pass:'Passed',Conditional:'Conditional',Fail:'Failed',Pending:'Pending'};
+const ID_RE = /^[A-Z0-9][A-Z0-9._-]*$/;
+const BUCKETS = ['availableStock','reserved','issued','installed','removed','scrapped'];
+const ACTIVE_ASG = ['Assigned','Issued','Installed'];
+const ASG_BUCKET = {Assigned:'reserved',Issued:'issued',Installed:'installed',Removed:'removed'};
+const MOVE_EVENTS = ['Stock reserved','Reservation released','Material issued','Material returned','Component assigned','Assignment cancelled','Component installed','Component removed','Material scrapped','Location changed'];
+const MAX_FILE = 400 * 1024;
+
+/* ---------------- storage ---------------- */
+let DB;
+const emptyDB = () => ({materials:[],cuttings:[],certificates:[],inspections:[],products:[],assignments:[],history:[],
+  settings:{operator:'Demo Operator',factory:'Demo Factory (fictional)',qrBase:''},seq:{evt:0,insp:0,cert:0,asg:0},demoLoaded:false});
+function normalizeDB(o){const d=emptyDB();Object.keys(d).forEach(k=>{if(o&&o[k]!==undefined)d[k]=o[k]});d.settings=Object.assign(emptyDB().settings,o&&o.settings);d.seq=Object.assign(emptyDB().seq,o&&o.seq);return d}
+function load(){try{const s=localStorage.getItem(LS_KEY);if(s){DB=normalizeDB(JSON.parse(s));return true}}catch(e){}DB=emptyDB();return false}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(DB));return true}catch(e){toast('Could not save to browser storage (full or blocked). Recent changes may be lost on refresh.','err');return false}}
+
+/* ---------------- utils ---------------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = ()=>new Date().toISOString();
+const today = ()=>new Date().toISOString().slice(0,10);
+const fmtDT = iso=>iso?new Date(iso).toLocaleString():'—';
+const num = v=>{if(v===''||v==null)return NaN;const n=Number(v);return isFinite(n)?n:NaN};
+const r3 = n=>Math.round(n*1000)/1000;
+const tr = v=>String(v==null?'':v).trim();
+const pad = (n,w)=>String(n).padStart(w,'0');
+function toast(msg,kind){const t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),kind==='err'?6500:3500)}
+function openModal(title,html,small){$('#m-title').textContent=title;$('#m-body').innerHTML=html;$('#modal-box').className='modal'+(small?' sm':'');$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;$('#m-body').innerHTML=''}
+function confirmDialog(msg){return new Promise(res=>{$('#c-msg').textContent=msg;$('#confirm').hidden=false;const done=v=>{$('#confirm').hidden=true;$('#c-yes').onclick=$('#c-no').onclick=null;res(v)};$('#c-yes').onclick=()=>done(true);$('#c-no').onclick=()=>done(false)})}
+function errBox(errs){return errs&&errs.length?`<div class="errbox"><b>Please fix the following:</b><ul>${errs.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+function showErrs(id,errs){const b=$('#'+id);if(b){b.innerHTML=errBox(errs);if(errs.length)b.scrollIntoView({block:'nearest'})}}
+function download(name,content,type){const b=new Blob([content],{type:type||'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function toCSV(headers,rows){const q=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return '\ufeff'+[headers,...rows].map(r=>r.map(q).join(',')).join('\r\n')+'\r\n'}
+function fileToData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(file)})}
+function dataUrlToBlob(u){const [h,b]=u.split(',');const mime=(h.match(/:(.*?);/)||[])[1]||'application/octet-stream';const bin=atob(b);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:mime})}
+
+/* ---------------- lookups & genealogy ---------------- */
+const mat = id=>DB.materials.find(m=>m.id===id);
+const prod = id=>DB.products.find(p=>p.id===id);
+const cert = id=>DB.certificates.find(c=>c.id===id);
+const certOf = m=>cert(m.certificateId);
+const certStatus = m=>{const c=certOf(m);return c?c.verificationStatus:'Missing'};
+function ancestors(id){const out=[];const seen=new Set();let m=mat(id);while(m&&!seen.has(m.id)){seen.add(m.id);out.unshift(m.id);m=m.parentId?mat(m.parentId):null}return out}
+const rootOf = id=>{const a=ancestors(id);return a.length?a[0]:id};
+function descendants(id){const out=[];const seen=new Set([id]);const q=[id];while(q.length){const m=mat(q.shift());if(!m)continue;(m.childIds||[]).forEach(c=>{if(!seen.has(c)){seen.add(c);out.push(c);q.push(c)}})}return out}
+function wouldCreateCycle(childId,parentId){if(childId===parentId)return true;return ancestors(parentId).includes(childId)}
+const pathText = id=>ancestors(id).join(' → ');
+function leafPaths(rootId){const res=[];const seen=new Set();(function walk(id,p){const m=mat(id);if(!m||seen.has(id))return;seen.add(id);const np=[...p,id];if(!m.childIds.length)res.push(np);else m.childIds.forEach(c=>walk(c,np))})(rootId,[]);return res}
+function asgFor(materialId){return DB.assignments.filter(a=>a.materialId===materialId)}
+function lastInspection(id){const l=DB.inspections.filter(i=>i.materialId===id);return l.length?l[l.length-1]:null}
+function productsForMaterial(id){ // products containing the material or any descendant (not cancelled)
+  const ids=new Set([id,...descendants(id)]);const out=new Map();
+  DB.assignments.filter(a=>ids.has(a.materialId)&&a.status!=='Cancelled').forEach(a=>{if(!out.has(a.productId))out.set(a.productId,[]);out.get(a.productId).push(a)});return out}
+function pushHist(materialId,eventType,description,quantity,referenceId,operator){
+  DB.seq.evt++;DB.history.push({id:'EVT-'+pad(DB.seq.evt,6),materialId,eventType,timestamp:now(),operator:operator||DB.settings.operator,description,quantity:quantity==null?null:quantity,referenceId:referenceId||''})}
+const historyFor = id=>DB.history.filter(h=>h.materialId===id); // append-only array → chronological
+function recomputeStatus(m){m.status=m.availableStock>0?'Available':m.reserved>0?'Reserved':m.issued>0?'Issued':m.installed>0?'Installed':m.removed>0?'Removed':m.scrapped>0?'Scrapped':'Fully cut'}
+function moveQty(m,from,to,qty){if(!(qty>0))throw new Error('Quantity must be positive');if(m[from]+1e-9<qty)throw new Error(`Only ${r3(m[from])} ${m.unit} in "${from}" for ${m.id}`);m[from]=r3(Math.max(0,m[from]-qty));m[to]=r3(m[to]+qty);m.updatedAt=now();recomputeStatus(m)}
+const genReserved = m=>Math.max(0,r3(m.reserved-asgFor(m.id).filter(a=>a.status==='Assigned').reduce((s,a)=>s+a.qty,0)));
+const genIssued = m=>Math.max(0,r3(m.issued-asgFor(m.id).filter(a=>a.status==='Issued').reduce((s,a)=>s+a.qty,0)));
+function nextMaterialId(){let mx=0;DB.materials.forEach(m=>{const r=/^MAT-(\d+)$/.exec(m.id);if(r)mx=Math.max(mx,+r[1])});return 'MAT-'+pad(mx+1,4)}
+function nextSimpleId(prefix,list,w){let mx=0;const re=new RegExp('^'+prefix+'-(\\d+)$');list.forEach(x=>{const r=re.exec(x.id);if(r)mx=Math.max(mx,+r[1])});return prefix+'-'+pad(mx+1,w)}
+const letters = i=>{let s='';while(i>0){i--;s=String.fromCharCode(65+i%26)+s;i=Math.floor(i/26)}return s};
+function nextChildId(p,taken){let i=0;for(;;){i++;const id=p.id+'-'+(p.parentId?pad(i,2):letters(i));if(!mat(id)&&!taken.has(id))return id}}
+const qrPayload = id=>DB.settings.qrBase?DB.settings.qrBase.replace(/[#?\/]+$/,'')+'/#/detail/'+id:'TRACEROOT://MATERIAL/'+id;
+function parseScan(txt){txt=tr(txt);if(!txt)return '';let m=/MATERIAL\/([A-Za-z0-9._-]+)/i.exec(txt)||/#\/detail\/([A-Za-z0-9._-]+)/i.exec(txt)||/[?&]material=([A-Za-z0-9._-]+)/i.exec(txt);return (m?m[1]:txt).toUpperCase()}
+
+/* ---------------- domain: register / edit ---------------- */
+const INHERITED = ['grade','heatNumber','batchNumber','supplier','purchaseOrder','receivedDate'];
+function registerMaterial(d){
+  const e=[];let id=tr(d.id).toUpperCase();
+  if(!id)id=nextMaterialId();
+  else if(!ID_RE.test(id))e.push('Material ID may contain only letters, digits, dot, hyphen and underscore.');
+  else if(mat(id))e.push(`Material ID ${id} already exists. Choose another or leave blank to auto-generate.`);
+  const req={description:'Material description',grade:'Material grade',heatNumber:'Heat number',supplier:'Supplier name',purchaseOrder:'Purchase order number',receivedDate:'Date received',receivedBy:'Received by',location:'Storage location'};
+  Object.keys(req).forEach(k=>{if(!tr(d[k]))e.push(req[k]+' is required.')});
+  if(!CATS.includes(d.category))e.push('Select a material category.');
+  if(!UNITS.includes(d.unit))e.push('Select a unit of measurement.');
+  const L=num(d.length),W=tr(d.width)===''?0:num(d.width),T=num(d.thickness),Q=num(d.qty);
+  if(!(L>0))e.push('Length must be a positive number (mm).');
+  if(isNaN(W)||W<0)e.push('Width must be zero or a positive number (mm).');
+  else if(d.category==='plate'&&!(W>0))e.push('Width is required for plates (mm).');
+  if(!(T>0))e.push('Thickness / diameter must be a positive number (mm).');
+  if(!(Q>0))e.push('Original quantity must be a positive number.');
+  else if(d.unit==='pcs'&&!Number.isInteger(Q))e.push('Quantity in pcs must be a whole number.');
+  if(tr(d.heatNumber)&&tr(d.heatNumber).toLowerCase()===tr(d.grade).toLowerCase())e.push('Heat number and material grade are different attributes – they cannot be the same value.');
+  if(!['Available','Reserved'].includes(d.initStatus||'Available'))e.push('Initial stock status must be Available or Reserved.');
+  if(!QSTAT.includes(d.qualityStatus||'Pending'))e.push('Invalid quality status.');
+  if(e.length)return {ok:false,errors:e};
+  const ts=now();DB.seq.cert++;
+  const hasCert=!!(tr(d.certNumber)||d.fileData);
+  const c={id:'CERT-'+pad(DB.seq.cert,4),materialId:id,certificateNumber:tr(d.certNumber),fileReference:d.fileName||'',fileData:d.fileData||'',fileType:d.fileType||'',issueDate:tr(d.certIssue),verificationStatus:hasCert?'Awaiting verification':'Missing',remarks:''};
+  DB.certificates.push(c);
+  const m={id,description:tr(d.description),category:d.category,grade:tr(d.grade),heatNumber:tr(d.heatNumber),batchNumber:tr(d.batchNumber),supplier:tr(d.supplier),purchaseOrder:tr(d.purchaseOrder),
+    receivedDate:d.receivedDate,receivedBy:tr(d.receivedBy),dimensions:{length:L,width:W,thickness:T},originalQuantity:Q,availableStock:0,reserved:0,issued:0,installed:0,removed:0,scrapped:0,unit:d.unit,
+    parentId:null,childIds:[],certificateId:c.id,qualityStatus:d.qualityStatus||'Pending',location:tr(d.location),status:'Available',remarks:tr(d.remarks),archived:false,demo:!!d.demo,createdAt:ts,updatedAt:ts};
+  if((d.initStatus||'Available')==='Reserved')m.reserved=Q;else m.availableStock=Q;
+  recomputeStatus(m);DB.materials.push(m);
+  pushHist(id,'Material received',`Received from ${m.supplier} on PO ${m.purchaseOrder}, ${Q} ${m.unit}; heat ${m.heatNumber}.`,Q,'',d.receivedBy);
+  pushHist(id,'Material registered',`Registered as ${m.category}, grade ${m.grade}. Stored at ${m.location}.`,Q);
+  pushHist(id,'QR identifier generated',`QR payload ${qrPayload(id)} (for direct marking – physical marking not recorded by software).`);
+  pushHist(id,hasCert?'Certificate recorded':'Certificate missing',hasCert?`Certificate ${c.certificateNumber||'(number not entered)'}${c.fileReference?' with file '+c.fileReference:''} recorded – awaiting verification.`:'No certificate number or file supplied at registration.');
+  return {ok:true,material:m};
+}
+function editMaterial(id,d){
+  const m=mat(id);if(!m)return {ok:false,errors:['Material not found.']};
+  const e=[];const isRoot=!m.parentId;
+  ['description','location'].forEach(k=>{if(!tr(d[k]))e.push(k==='description'?'Material description is required.':'Storage location is required.')});
+  if(isRoot)['grade','heatNumber','supplier','purchaseOrder','receivedDate'].forEach(k=>{if(!tr(d[k]))e.push(k+' is required.')});
+  if(isRoot&&tr(d.heatNumber).toLowerCase()===tr(d.grade).toLowerCase())e.push('Heat number and grade must be different.');
+  const L=num(d.length),W=tr(d.width)===''?0:num(d.width),T=num(d.thickness);
+  if(!(L>0)||!(T>0)||isNaN(W)||W<0)e.push('Dimensions must be valid positive numbers.');
+  if(e.length)return {ok:false,errors:e};
+  const changes=[];const set=(o,k,v,label)=>{if(String(o[k])!==String(v)){changes.push(`${label}: "${o[k]}" → "${v}"`);o[k]=v}};
+  set(m,'description',tr(d.description),'Description');set(m,'location',tr(d.location),'Location');set(m,'remarks',tr(d.remarks),'Remarks');
+  set(m.dimensions,'length',L,'Length');set(m.dimensions,'width',W,'Width');set(m.dimensions,'thickness',T,'Thickness');
+  if(isRoot){
+    if(CATS.includes(d.category))set(m,'category',d.category,'Category');
+    const inh={};INHERITED.forEach(k=>{const nv=tr(d[k]);if(String(m[k])!==nv){changes.push(`${k}: "${m[k]}" → "${nv}"`);inh[k]=nv;m[k]=nv}});
+    if(Object.keys(inh).length)descendants(id).forEach(cid=>{const c=mat(cid);Object.assign(c,inh);c.updatedAt=now();pushHist(cid,'Inherited data updated',`Source material ${id} changed: ${Object.keys(inh).join(', ')}.`)});
+    const c=certOf(m);const cn=tr(d.certNumber),ci=tr(d.certIssue);
+    if(c){if(c.certificateNumber!==cn){changes.push(`Certificate number: "${c.certificateNumber}" → "${cn}"`);c.certificateNumber=cn}
+      if(c.issueDate!==ci){changes.push(`Certificate issue date: "${c.issueDate}" → "${ci}"`);c.issueDate=ci}
+      if(c.verificationStatus==='Missing'&&(c.certificateNumber||c.fileData))c.verificationStatus='Awaiting verification'}
+  }
+  m.updatedAt=now();
+  pushHist(id,'Record edited',changes.length?changes.join('; '):'Saved with no changes.');
+  return {ok:true,material:m,changes};
+}
+
+/* ---------------- domain: cutting ---------------- */
+function performCutting(d){
+  const e=[];const p=mat(tr(d.parentId).toUpperCase());let id=tr(d.id).toUpperCase();
+  if(!id)id=nextSimpleId('CUT',DB.cuttings,4);
+  else if(!ID_RE.test(id))e.push('Cutting operation ID has invalid characters.');
+  else if(DB.cuttings.some(c=>c.id===id))e.push(`Cutting operation ID ${id} already exists.`);
+  if(!p)e.push('Parent material not found – select a valid, registered Material ID.');
+  else{if(p.archived)e.push(`${p.id} is archived and cannot be cut.`);if(!(p.availableStock>0))e.push(`${p.id} has no available stock to cut.`)}
+  if(!tr(d.date))e.push('Cutting date is required.');
+  if(!tr(d.operator))e.push('Operator is required.');
+  if(!tr(d.process))e.push('Process type is required.');
+  const kids=d.children||[];
+  if(!kids.length)e.push('Add at least one child piece.');
+  let sum=0;const clean=[];
+  kids.forEach((k,i)=>{const n=i+1;const L=num(k.length),W=tr(k.width)===''?0:num(k.width),T=num(k.thickness),Q=num(k.qty);
+    if(!(L>0))e.push(`Piece ${n}: length must be positive.`);
+    if(isNaN(W)||W<0)e.push(`Piece ${n}: width must be zero or positive.`);
+    if(!(T>0))e.push(`Piece ${n}: thickness/diameter must be positive.`);
+    if(!(Q>0))e.push(`Piece ${n}: quantity must be positive.`);
+    else{if(p&&p.unit==='pcs'&&!Number.isInteger(Q))e.push(`Piece ${n}: quantity in pcs must be a whole number.`);sum+=Q}
+    clean.push({L,W,T,Q})});
+  const scrap=tr(d.scrap)===''?0:num(d.scrap);
+  if(isNaN(scrap)||scrap<0)e.push('Scrap / cutting loss must be zero or positive.');
+  else if(p&&p.unit==='pcs'&&!Number.isInteger(scrap))e.push('Scrap in pcs must be a whole number.');
+  if(p&&!e.length&&sum+scrap>p.availableStock+1e-9)e.push(`Cannot consume ${r3(sum+scrap)} ${p.unit} (pieces ${r3(sum)} + scrap ${r3(scrap)}): only ${p.availableStock} ${p.unit} available in ${p.id}.`);
+  if(e.length)return {ok:false,errors:e};
+  const taken=new Set();const childIds=[];const ts=now();
+  const before=p.availableStock;
+  clean.forEach(k=>{
+    const cid=nextChildId(p,taken);taken.add(cid);
+    if(wouldCreateCycle(cid,p.id))throw new Error('Genealogy cycle prevented');
+    const c={id:cid,description:p.description+' – cut piece',category:p.category,grade:p.grade,heatNumber:p.heatNumber,batchNumber:p.batchNumber,supplier:p.supplier,purchaseOrder:p.purchaseOrder,
+      receivedDate:p.receivedDate,receivedBy:p.receivedBy,dimensions:{length:k.L,width:k.W,thickness:k.T},originalQuantity:k.Q,availableStock:k.Q,reserved:0,issued:0,installed:0,removed:0,scrapped:0,unit:p.unit,
+      parentId:p.id,childIds:[],certificateId:p.certificateId,qualityStatus:p.qualityStatus,location:p.location,status:'Available',remarks:'',archived:false,demo:!!p.demo,createdByCut:id,createdAt:ts,updatedAt:ts};
+    DB.materials.push(c);p.childIds.push(cid);childIds.push(cid)});
+  p.availableStock=r3(p.availableStock-sum-scrap);p.updatedAt=ts;recomputeStatus(p);
+  const op={id,parentMaterialId:p.id,childMaterialIds:childIds,date:d.date,operator:tr(d.operator),process:tr(d.process),inputQuantity:r3(sum+scrap),outputQuantity:r3(sum),scrapQuantity:r3(scrap),unit:p.unit,remarks:tr(d.remarks),parentStockBefore:before,parentStockAfter:p.availableStock,createdAt:ts};
+  DB.cuttings.push(op);
+  pushHist(p.id,'Cutting operation completed',`${id}: ${childIds.length} piece(s) created (${childIds.join(', ')}); ${r3(sum)} ${p.unit} allocated to children, scrap ${r3(scrap)} ${p.unit}. Stock ${before} → ${p.availableStock} ${p.unit}. Process: ${op.process}.`,r3(sum+scrap),id,op.operator);
+  childIds.forEach((cid,i)=>{const c=mat(cid);
+    pushHist(cid,'Child piece created',`Cut from ${p.id} in ${id} (${op.process}); ${c.originalQuantity} ${c.unit}; heat ${c.heatNumber} inherited.`,c.originalQuantity,id,op.operator);
+    pushHist(cid,'QR identifier generated',`QR payload ${qrPayload(cid)}.`,null,id,op.operator)});
+  return {ok:true,op};
+}
+
+/* ---------------- domain: stock actions (not product-related) ---------------- */
+function applyStockAction(id,action,qtyRaw,extra){
+  const m=mat(id);if(!m)return {ok:false,errors:['Material not found.']};
+  if(m.archived)return {ok:false,errors:['Archived material cannot be changed. Restore it first.']};
+  const q=num(qtyRaw);const e=[];
+  if(action==='move'){const loc=tr(extra);if(!loc)return {ok:false,errors:['New location is required.']};
+    const old=m.location;m.location=loc;m.updatedAt=now();pushHist(id,'Location changed',`Moved from "${old}" to "${loc}".`);return {ok:true}}
+  if(!(q>0))return {ok:false,errors:['Quantity must be a positive number.']};
+  if(m.unit==='pcs'&&!Number.isInteger(q))return {ok:false,errors:['Quantity in pcs must be a whole number.']};
+  try{
+    if(action==='reserve'){if(q>m.availableStock+1e-9)e.push(`Only ${m.availableStock} ${m.unit} available.`);else{moveQty(m,'availableStock','reserved',q);pushHist(id,'Stock reserved',`${q} ${m.unit} reserved. ${extra||''}`,q)}}
+    else if(action==='release'){if(q>genReserved(m)+1e-9)e.push(`Only ${genReserved(m)} ${m.unit} of general reservation can be released (quantities reserved for products are released by cancelling the product assignment).`);else{moveQty(m,'reserved','availableStock',q);pushHist(id,'Reservation released',`${q} ${m.unit} returned to available.`,q)}}
+    else if(action==='issue'){const gr=genReserved(m);if(q>gr+m.availableStock+1e-9)e.push(`Only ${r3(gr+m.availableStock)} ${m.unit} can be issued (available + general reservation).`);else{const fromRes=Math.min(q,gr);if(fromRes>0)moveQty(m,'reserved','issued',fromRes);if(q-fromRes>0)moveQty(m,'availableStock','issued',r3(q-fromRes));pushHist(id,'Material issued',`${q} ${m.unit} issued to shop floor. ${extra||''}`,q)}}
+    else if(action==='return'){if(q>genIssued(m)+1e-9)e.push(`Only ${genIssued(m)} ${m.unit} of general issue can be returned.`);else{moveQty(m,'issued','availableStock',q);pushHist(id,'Material returned',`${q} ${m.unit} returned to stock.`,q)}}
+    else if(action==='scrap'){if(!tr(extra))e.push('A reason is required when scrapping.');else if(q>m.availableStock+1e-9)e.push(`Only ${m.availableStock} ${m.unit} available to scrap.`);else{moveQty(m,'availableStock','scrapped',q);pushHist(id,'Material scrapped',`${q} ${m.unit} scrapped. Reason: ${tr(extra)}`,q)}}
+    else e.push('Unknown action.');
+  }catch(err){e.push(err.message)}
+  return e.length?{ok:false,errors:e}:{ok:true};
+}
+
+/* ---------------- domain: inspections & certificates ---------------- */
+function addInspection(d){
+  const e=[];const m=mat(tr(d.materialId).toUpperCase());
+  if(!m)e.push('Material not found for inspection.');
+  if(!INSP_TYPES.includes(d.type))e.push('Select an inspection type.');
+  if(!tr(d.date))e.push('Inspection date is required.');
+  if(!tr(d.inspector))e.push('Inspector name is required.');
+  if(!INSP_RES.includes(d.result))e.push('Select an inspection result.');
+  if(e.length)return {ok:false,errors:e};
+  DB.seq.insp++;const i={id:'INSP-'+pad(DB.seq.insp,4),materialId:m.id,inspectionType:d.type,date:d.date,inspector:tr(d.inspector),result:d.result,remarks:tr(d.remarks),recordedAt:now()};
+  DB.inspections.push(i);m.qualityStatus=RES2Q[d.result];m.updatedAt=now();
+  pushHist(m.id,'Quality inspection recorded',`${i.inspectionType}: ${i.result} by ${i.inspector}. ${i.remarks}`,null,i.id,i.inspector);
+  return {ok:true,inspection:i};
+}
+function updateCertificate(cid,d){
+  const c=cert(cid);if(!c)return {ok:false,errors:['Certificate record not found.']};
+  if(!CERT_ST.includes(d.verificationStatus))return {ok:false,errors:['Invalid certificate status.']};
+  const ch=[];const set=(k,v,l)=>{if(String(c[k])!==String(v)){ch.push(`${l}: "${c[k]}" → "${v}"`);c[k]=v}};
+  set('certificateNumber',tr(d.certificateNumber),'Number');set('issueDate',tr(d.issueDate),'Issue date');set('verificationStatus',d.verificationStatus,'Status');set('remarks',tr(d.remarks),'Remarks');
+  if(d.fileData){ch.push(`File: "${c.fileReference||'none'}" → "${d.fileName}"`);c.fileReference=d.fileName;c.fileData=d.fileData;c.fileType=d.fileType||''}
+  if(c.verificationStatus==='Missing'&&(c.certificateNumber||c.fileData)){c.verificationStatus='Awaiting verification';ch.push('Status set to Awaiting verification (certificate data now present)')}
+  if(!c.certificateNumber&&!c.fileData&&c.verificationStatus!=='Missing'){c.verificationStatus='Missing';ch.push('Status set to Missing (no number or file)')}
+  const m=mat(c.materialId);if(m)pushHist(m.id,'Certificate updated',ch.length?ch.join('; '):'Saved with no changes.',null,c.id);
+  return {ok:true}
+}
+
+/* ---------------- domain: products & assignments ---------------- */
+function createProduct(d){
+  const e=[];let id=tr(d.id).toUpperCase();
+  if(!id)id=nextSimpleId('PROD',DB.products,4);else if(!ID_RE.test(id))e.push('Product ID may contain only letters, digits, dot, hyphen, underscore.');else if(prod(id))e.push(`Product ID ${id} already exists.`);
+  if(!tr(d.name))e.push('Product name is required.');if(!tr(d.type))e.push('Product type is required.');if(!tr(d.workOrder))e.push('Work order is required.');if(!tr(d.startDate))e.push('Start date is required.');
+  if(!PROD_ST.includes(d.status))e.push('Select a production status.');
+  if(e.length)return {ok:false,errors:e};
+  const p={id,name:tr(d.name),type:tr(d.type),workOrder:tr(d.workOrder),customer:tr(d.customer),startDate:d.startDate,status:d.status,remarks:tr(d.remarks),createdAt:now()};
+  DB.products.push(p);return {ok:true,product:p};
+}
+function assignComponent(d){
+  const e=[];const p=prod(tr(d.productId).toUpperCase());const m=mat(tr(d.materialId).toUpperCase());
+  if(!p)e.push('Product not found.');
+  if(!m)e.push('Component material not found – enter a registered Material ID.');
+  else{
+    if(m.archived)e.push(`${m.id} is archived.`);
+    if(p&&asgFor(m.id).some(a=>a.productId===p.id&&ACTIVE_ASG.includes(a.status)))e.push(`${m.id} already has an active assignment to ${p.id}.`);
+    if(m.availableStock<=0)e.push(`${m.id} has no available stock (status: ${m.status}). It may be reserved, issued, installed, scrapped or fully cut.`);
+  }
+  const q=tr(d.qty)===''&&m?m.availableStock:num(d.qty);
+  if(!(q>0))e.push('Quantity must be a positive number.');
+  else if(m&&m.availableStock>0){if(q>m.availableStock+1e-9)e.push(`Only ${m.availableStock} ${m.unit} of ${m.id} is available.`);if(m.unit==='pcs'&&!Number.isInteger(q))e.push('Quantity in pcs must be whole.')}
+  if(!tr(d.position))e.push('Intended installation position is required.');
+  if(!tr(d.assignedBy))e.push('Assigned by is required.');
+  if(!tr(d.date))e.push('Assignment date is required.');
+  if(e.length)return {ok:false,errors:e};
+  moveQty(m,'availableStock','reserved',q);
+  DB.seq.asg++;const a={id:'ASG-'+pad(DB.seq.asg,4),materialId:m.id,productId:p.id,description:tr(d.description)||m.description,position:tr(d.position),qty:q,unit:m.unit,assignedBy:tr(d.assignedBy),assignedDate:d.date,installedDate:'',status:'Assigned',remarks:tr(d.remarks)};
+  DB.assignments.push(a);
+  pushHist(m.id,'Component assigned',`${q} ${m.unit} assigned to ${p.id} (${p.name}) as "${a.position}" – reserved, NOT yet installed.`,q,a.id,a.assignedBy);
+  return {ok:true,assignment:a};
+}
+function advanceAssignment(aid,action,operator){
+  const a=DB.assignments.find(x=>x.id===aid);if(!a)return {ok:false,errors:['Assignment not found.']};
+  const m=mat(a.materialId);const p=prod(a.productId);const op=operator||DB.settings.operator;
+  const bad=msg=>({ok:false,errors:[msg]});
+  try{
+    if(action==='issue'){if(a.status!=='Assigned')return bad(`Cannot issue: assignment is ${a.status} (must be Assigned).`);moveQty(m,'reserved','issued',a.qty);a.status='Issued';pushHist(m.id,'Material issued',`${a.qty} ${m.unit} issued for ${p.id}.`,a.qty,a.id,op)}
+    else if(action==='install'){if(a.status==='Installed')return bad(`${m.id} is already installed in ${p.id}.`);if(a.status==='Scrapped')return bad(`${m.id} was scrapped and cannot be installed.`);if(a.status!=='Issued')return bad(`Cannot install: assignment is ${a.status}. Material must be issued first.`);
+      moveQty(m,'issued','installed',a.qty);a.status='Installed';a.installedDate=today();pushHist(m.id,'Component installed',`${a.qty} ${m.unit} installed in ${p.id} (${p.name}) at "${a.position}".`,a.qty,a.id,op)}
+    else if(action==='remove'){if(a.status!=='Installed')return bad(`Cannot remove: assignment is ${a.status} (must be Installed).`);moveQty(m,'installed','removed',a.qty);a.status='Removed';pushHist(m.id,'Component removed',`${a.qty} ${m.unit} removed from ${p.id}.`,a.qty,a.id,op)}
+    else if(action==='scrap'){if(!ASG_BUCKET[a.status])return bad(`Cannot scrap: assignment is ${a.status}.`);moveQty(m,ASG_BUCKET[a.status],'scrapped',a.qty);a.status='Scrapped';pushHist(m.id,'Material scrapped',`${a.qty} ${m.unit} scrapped (was assigned to ${p.id}).`,a.qty,a.id,op)}
+    else if(action==='cancel'){if(a.status!=='Assigned')return bad(`Only an assignment that is still "Assigned" can be cancelled (this one is ${a.status}).`);moveQty(m,'reserved','availableStock',a.qty);a.status='Cancelled';pushHist(m.id,'Assignment cancelled',`Assignment to ${p.id} cancelled; ${a.qty} ${m.unit} back to available.`,a.qty,a.id,op)}
+    else return bad('Unknown action.');
+  }catch(err){return bad(err.message)}
+  return {ok:true};
+}
+function archiveMaterial(id,flag){
+  const m=mat(id);if(!m)return {ok:false,errors:['Not found']};
+  if(flag){if(asgFor(id).some(a=>ACTIVE_ASG.includes(a.status)))return {ok:false,errors:[`${id} has active product assignments and cannot be archived.`]};
+    if(m.reserved+m.issued>0)return {ok:false,errors:[`${id} has reserved/issued quantity. Release or return it first.`]}}
+  m.archived=flag;m.updatedAt=now();pushHist(id,flag?'Record archived':'Record restored',flag?'Archived (history retained).':'Restored from archive.');return {ok:true};
+}
+
+/* ---------------- integrity check ---------------- */
+function checkIntegrity(db){
+  const errs=[];const ids=new Set();const M=new Map();
+  (db.materials||[]).forEach(m=>{if(ids.has(m.id))errs.push('Duplicate material ID '+m.id);ids.add(m.id);M.set(m.id,m)});
+  M.forEach(m=>{
+    if(m.parentId){const p=M.get(m.parentId);if(!p)errs.push(`${m.id}: parent ${m.parentId} missing`);else if(!(p.childIds||[]).includes(m.id))errs.push(`${m.id}: not listed in parent's childIds`);}
+    (m.childIds||[]).forEach(c=>{const k=M.get(c);if(!k)errs.push(`${m.id}: child ${c} missing`);else if(k.parentId!==m.id)errs.push(`${c}: parentId mismatch`)});
+    const seen=new Set();let x=m;while(x&&x.parentId){if(seen.has(x.id)){errs.push(`Cycle at ${m.id}`);break}seen.add(x.id);x=M.get(x.parentId)}
+    BUCKETS.forEach(b=>{if(!(m[b]>=0))errs.push(`${m.id}: negative/invalid ${b}`)});
+  });
+  (db.assignments||[]).forEach(a=>{if(!M.has(a.materialId))errs.push(`${a.id}: unknown material`);if(!(db.products||[]).some(p=>p.id===a.productId))errs.push(`${a.id}: unknown product`)});
+  return errs;
+}
+
+/* ---------------- QR helpers ---------------- */
+function qrSvg(text,px){
+  if(typeof qrcode==='undefined')return null;
+  try{const q=qrcode(0,'Q');q.addData(text);q.make();const n=q.getModuleCount(),mg=4;let d='';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+mg},${r+mg}h1v1h-1z`;
+    const s=n+2*mg;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" width="${px||180}" height="${px||180}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}catch(e){return null}}
+function qrBox(id,px){const s=qrSvg(qrPayload(id),px||170);
+  return `<div class="qrbox">${s||'<div class="warn-text small" style="width:170px;padding:20px 0">QR library not loaded.<br>Internet access is needed for the QR library (CDN). Use the Material ID below as fallback.</div>'}<div class="qid">${esc(id)}</div><div class="qpl">${esc(qrPayload(id))}</div></div>`}
+function downloadQR(id,fmt){const s=qrSvg(qrPayload(id),800);if(!s)return toast('QR library not loaded (internet needed).','err');
+  if(fmt==='svg')return download(`traceroot-qr-${id}.svg`,s,'image/svg+xml');
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=800;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#fff';x.fillRect(0,0,800,800);x.drawImage(img,0,0,800,800);c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`traceroot-qr-${id}.png`;a.click()})};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}
+function printQRs(ids,title){
+  const html=`<h2>${esc(title||'TRACEROOT – QR marking file')}</h2><p style="font-size:12px">Digital marking reference only. QR codes are intended for direct marking (laser / dot-peen) – test readability on the actual steel surface before production use. Printing this sheet is not a physical marking.</p>`+ids.map(id=>`<div class="pq">${qrSvg(qrPayload(id),200)||''}<div style="font:bold 14px monospace">${esc(id)}</div></div>`).join('');
+  $('#printArea').innerHTML=html;try{window.print()}catch(e){toast('Printing is not available in this browser.','err')}}
+
+/* ---------------- view helpers ---------------- */
+const badgeCls = {Available:'b-ok',Reserved:'b-warn',Issued:'b-blue',Installed:'b-pur',Removed:'',Scrapped:'b-err','Fully cut':'',Passed:'b-ok',Failed:'b-err',Pending:'b-warn',Conditional:'b-warn','On Hold':'b-warn',Missing:'b-err','Awaiting verification':'b-warn',Verified:'b-ok',Assigned:'b-warn',Cancelled:'',Pass:'b-ok',Fail:'b-err',Completed:'b-ok'};
+const badge = s=>`<span class="badge ${badgeCls[s]||''}">${esc(s)}</span>`;
+const link = (id,label)=>`<a onclick="go('detail','${esc(id)}')">${esc(label||id)}</a>`;
+const dimText = m=>{const d=m.dimensions;return [d.length,d.width||null,d.thickness].filter(x=>x!=null).join(' × ')+' mm'};
+const qty = m=>`${r3(m.availableStock)} / ${r3(m.originalQuantity)} ${esc(m.unit)}`;
+function table(heads,rows,empty){if(!rows.length)return `<p class="mut">${esc(empty||'No records.')}</p>`;return `<div class="tw"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const kv = (l,v)=>`<div><span>${esc(l)}</span><b>${v===''||v==null?'—':v}</b></div>`;
+const fin = (label,name,val,o={})=>`<label class="f ${o.cls||''}"><span>${label}${o.req?' <b class="req">*</b>':''}</span><input name="${name}" type="${o.type||'text'}" value="${esc(val==null?'':val)}" ${o.attrs||''}${o.ro?' disabled':''}></label>`;
+const fsel = (label,name,opts,val,o={})=>`<label class="f ${o.cls||''}"><span>${label}${o.req?' <b class="req">*</b>':''}</span><select name="${name}" ${o.attrs||''}${o.ro?' disabled':''}>${o.blank?'<option value="">— select —</option>':''}${opts.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return `<option value="${esc(v)}" ${v===val?'selected':''}>${esc(l)}</option>`}).join('')}</select></label>`;
+const ftxt = (label,name,val,o={})=>`<label class="f wide"><span>${label}</span><textarea name="${name}" rows="2">${esc(val||'')}</textarea></label>`;
+const formData = f=>Object.fromEntries(new FormData(f).entries());
+function dlMaterials(id,filter){return `<datalist id="${id}">${DB.materials.filter(filter||(()=>true)).map(m=>`<option value="${esc(m.id)}">${esc(m.description)}</option>`).join('')}</datalist>`}
+function refreshAllList(){$('#dl-all').innerHTML=DB.materials.map(m=>`<option value="${esc(m.id)}">${esc(m.description)}</option>`).join('')}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const UI = {regQ:'',regArch:false,regKids:false,inv:{type:'',grade:'',heat:'',parent:'',loc:'',status:'',cert:''},certTab:'certs',inspQ:'',searchQ:'',searchMode:'auto',report:''};
+
+/* ---- Dashboard ---- */
+function sumBy(key,list){const o={};list.forEach(m=>{if(m[key]>0)o[m.unit]=r3((o[m.unit]||0)+m[key])});return Object.entries(o).map(([u,v])=>`${v} ${u}`).join(' + ')||'0'}
+function pDashboard(){
+  const L=DB.materials.filter(m=>!m.archived);const roots=L.filter(m=>!m.parentId),kids=L.filter(m=>m.parentId);
+  const cnt=k=>L.filter(m=>m[k]>0).length;
+  const card=(l,v,s,or)=>`<div class="stat ${or?'or':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const missing=roots.filter(m=>certStatus(m)==='Missing');
+  const attn=[];L.forEach(m=>{const live=m.availableStock+m.reserved+m.issued+m.installed>0;
+    if(!m.parentId&&certStatus(m)==='Missing')attn.push([m,'Certificate missing']);
+    if(m.qualityStatus==='Failed'&&live)attn.push([m,'Failed inspection – material still in stock/use']);
+    if(m.qualityStatus==='On Hold'&&live)attn.push([m,'Quality on hold']);
+    if(!m.parentId&&m.qualityStatus==='Pending')attn.push([m,'Inspection pending'])});
+  const byStatus={};L.forEach(m=>{byStatus[m.status]=(byStatus[m.status]||0)+1});const mx=Math.max(1,...Object.values(byStatus));
+  if(!DB.materials.length)return `<div class="head"><h1>Dashboard</h1></div><div class="card"><p>No records yet. Register your first material in the <a onclick="go('registry')">Material Registry</a>, or load sample data in <a onclick="go('settings')">Settings</a>.</p></div>`;
+  const recentMat=[...roots].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,5);
+  const recentCut=[...DB.cuttings].reverse().slice(0,5);
+  const recentMove=DB.history.filter(h=>MOVE_EVENTS.includes(h.eventType)).slice(-6).reverse();
+  const recentInsp=[...DB.inspections].reverse().slice(0,5);
+  return `<div class="head"><h1>Dashboard</h1><span class="mut small">All values are calculated from stored records</span></div>
+  <div class="grid g4" style="margin-bottom:16px">
+   ${card('Parent materials',roots.length,'registered original steel',1)}${card('Child pieces',kids.length,'created by cutting',1)}
+   ${card('Available stock',sumBy('availableStock',L),cnt('availableStock')+' record(s) with stock')}${card('Reserved',sumBy('reserved',L),cnt('reserved')+' piece(s)')}
+   ${card('Issued',sumBy('issued',L),cnt('issued')+' piece(s)')}${card('Installed',sumBy('installed',L),cnt('installed')+' installed piece(s)')}
+   ${card('Scrapped',sumBy('scrapped',L),cnt('scrapped')+' piece(s)')}${card('Products',DB.products.length,DB.assignments.filter(a=>ACTIVE_ASG.includes(a.status)).length+' active assignment(s)')}</div>
+  ${aiDashCard()}
+  <div class="grid g2">
+   <div class="card"><h2>Recently registered materials</h2>${table(['ID','Description','Heat','Received'],recentMat.map(m=>[link(m.id),esc(m.description),esc(m.heatNumber),esc(m.receivedDate)]),'None')}</div>
+   <div class="card"><h2>Recent cutting operations</h2>${table(['Op','Parent','Pieces','Date'],recentCut.map(c=>[esc(c.id),link(c.parentMaterialId),c.childMaterialIds.length,esc(c.date)]),'No cutting operations yet.')}</div>
+   <div class="card"><h2>Recent material movements</h2>${table(['Material','Event','When'],recentMove.map(h=>[link(h.materialId),esc(h.eventType),fmtDT(h.timestamp)]),'No movements yet.')}</div>
+   <div class="card"><h2>Recent quality inspections</h2>${table(['Material','Type','Result','Date'],recentInsp.map(i=>[link(i.materialId),esc(i.inspectionType),badge(i.result),esc(i.date)]),'No inspections yet.')}</div>
+   <div class="card"><h2>Materials with missing certificates</h2>${table(['ID','Heat','Supplier'],missing.map(m=>[link(m.id),esc(m.heatNumber),esc(m.supplier)]),'None – all registered materials have certificate data.')}</div>
+   <div class="card"><h2>Materials requiring attention</h2>${table(['ID','Reason'],attn.slice(0,10).map(([m,r])=>[link(m.id),esc(r)]),'Nothing needs attention.')}</div>
+   <div class="card"><h2>Pieces by status</h2>${Object.keys(byStatus).map(s=>`<div class="bar"><span class="bl">${esc(s)}</span><span class="bb"><i style="width:${byStatus[s]/mx*100}%"></i></span><b>${byStatus[s]}</b></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ---- Material Registry ---- */
+function pRegistry(){
+  return `<div class="head"><h1>Material Registry</h1><button class="btn" onclick="openMaterialForm()">+ Add New Material</button></div>
+  <div class="card"><div class="filters"><label class="f" style="flex:1;min-width:260px"><span>Search</span><input id="reg-q" placeholder="Material ID, heat number, grade, supplier or certificate number" oninput="regRefresh()" value="${esc(UI.regQ)}"></label>
+  <label class="chk"><input type="checkbox" id="reg-kids" onchange="regRefresh()" ${UI.regKids?'checked':''}> Include child pieces</label>
+  <label class="chk"><input type="checkbox" id="reg-arch" onchange="regRefresh()" ${UI.regArch?'checked':''}> Show archived</label></div><div id="reg-body">${regTable()}</div></div>`}
+function regTable(){
+  const q=UI.regQ.toLowerCase();
+  const rows=DB.materials.filter(m=>(UI.regKids||!m.parentId)&&(UI.regArch||!m.archived)).filter(m=>{if(!q)return true;const c=certOf(m);return [m.id,m.heatNumber,m.grade,m.supplier,c&&c.certificateNumber,m.description].some(v=>String(v||'').toLowerCase().includes(q))});
+  return table(['ID','Description','Grade','Heat no.','Supplier','Certificate','Dimensions','Stock (avail/orig)','Location','Status','Quality','Actions'],rows.map(m=>{const c=certOf(m);
+    return [link(m.id)+(m.archived?' <span class="badge">archived</span>':''),esc(m.description),esc(m.grade),esc(m.heatNumber),esc(m.supplier),(c&&c.certificateNumber?esc(c.certificateNumber)+'<br>':'')+badge(certStatus(m)),esc(dimText(m)),qty(m),esc(m.location),badge(m.status),badge(m.qualityStatus),
+    `<button class="btn ghost sm" onclick="go('detail','${m.id}')">View</button> <button class="btn ghost sm" onclick="openMaterialForm('${m.id}')">Edit</button> <button class="btn ghost sm" onclick="toggleArchive('${m.id}',${!m.archived})">${m.archived?'Restore':'Archive'}</button>`]}),'No materials match. Try a different search or add a new material.')}
+function regRefresh(){UI.regQ=$('#reg-q').value;UI.regKids=$('#reg-kids').checked;UI.regArch=$('#reg-arch').checked;$('#reg-body').innerHTML=regTable()}
+function openMaterialForm(editId){
+  const m=editId?mat(editId):null;const isChild=m&&m.parentId;const c=m?certOf(m):null;const d=m?m.dimensions:{};
+  const inh=isChild?{ro:1}:{};
+  openModal(m?`Edit ${m.id}`:'Add New Material',`<div id="mf-err"></div>
+  ${m?`<div class="note">Edits are logged in the material history. ID, quantities and unit cannot be edited here${isChild?'; grade, heat number, supplier, PO and certificate are inherited from '+esc(rootOf(m.id))+' and can only be changed there':'; changes to heat/grade/supplier/PO propagate to all child pieces'}.</div>`:`<div class="note">Register steel when it is received. Leave the Material ID empty to auto-generate. Heat number and grade are different attributes. After saving, open <b>QR Identification</b> to get the marking file.</div>`}
+  <form id="mat-form" novalidate onsubmit="return submitMaterial(event,'${editId||''}')">
+  <fieldset><legend>Identification</legend><div class="form">
+   ${fin('Unique Material ID','id',m?m.id:'',{ro:!!m,attrs:'placeholder="auto-generate"'})}${fin('Description','description',m&&m.description,{req:1,cls:'wide'})}
+   ${fsel('Category','category',CATS,m?m.category:'plate',{req:1,ro:isChild})}${fin('Material grade','grade',m&&m.grade,{req:1,...inh,attrs:'placeholder="e.g. IS 2062 E250"'})}
+   ${fin('Heat number','heatNumber',m&&m.heatNumber,{req:1,...inh})}${fin('Batch number','batchNumber',m&&m.batchNumber,inh)}</div></fieldset>
+  <fieldset><legend>Supplier &amp; purchasing</legend><div class="form">
+   ${fin('Supplier name','supplier',m&&m.supplier,{req:1,...inh})}${fin('Purchase order no.','purchaseOrder',m&&m.purchaseOrder,{req:1,...inh})}
+   ${fin('Date received','receivedDate',m?m.receivedDate:today(),{req:1,type:'date',...inh})}${fin('Received by','receivedBy',m?m.receivedBy:DB.settings.operator,{req:1,ro:!!m})}</div></fieldset>
+  <fieldset><legend>Dimensions &amp; stock</legend><div class="form">
+   ${fin('Length (mm)','length',d.length,{req:1,type:'number',attrs:'step="any" min="0"'})}${fin('Width (mm) – plates','width',d.width||'',{type:'number',attrs:'step="any" min="0"'})}${fin('Thickness / diameter (mm)','thickness',d.thickness,{req:1,type:'number',attrs:'step="any" min="0"'})}
+   ${fin('Original quantity','qty',m&&m.originalQuantity,{req:1,type:'number',ro:!!m,attrs:'step="any" min="0"'})}${fsel('Unit','unit',UNITS,m?m.unit:'kg',{req:1,ro:!!m})}
+   ${fsel('Initial stock status','initStatus',['Available','Reserved'],'Available',{ro:!!m})}${fin('Storage location','location',m&&m.location,{req:1})}</div></fieldset>
+  <fieldset><legend>Documentation</legend><div class="form">
+   ${fin('MTC / certificate number','certNumber',c&&c.certificateNumber,inh)}${fin('Certificate issue date','certIssue',c&&c.issueDate,{type:'date',...inh})}
+   ${m?'':`<label class="f"><span>Certificate file (PDF/image, max 400 KB)</span><input type="file" name="certFile" accept=".pdf,image/*"></label>`}
+   ${fsel('Quality / inspection status','qualityStatus',QSTAT,m?m.qualityStatus:'Pending',{ro:!!m})}${ftxt('Remarks','remarks',m&&m.remarks)}</div>
+   ${m?'<p class="mut small">Attach/replace the certificate file and record inspections in <b>Certificates &amp; Quality</b>.</p>':''}</fieldset>
+  <div class="mf"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">${m?'Save changes':'Register material'}</button></div></form>`);
+}
+async function submitMaterial(ev,editId){
+  ev.preventDefault();const f=ev.target;const d=formData(f);
+  if(editId){const r=editMaterial(editId,d);if(!r.ok)return showErrs('mf-err',r.errors),false;save();closeModal();toast(`${editId} updated (${r.changes.length} change(s) logged).`,'ok');render();return false}
+  const file=f.certFile&&f.certFile.files[0];
+  if(file){if(file.size>MAX_FILE)return showErrs('mf-err',[`Certificate file is ${Math.round(file.size/1024)} KB; the browser-storage limit for this prototype is 400 KB. Compress it, or store only the certificate number (production systems should use server-side document storage).`]),false;
+    try{d.fileData=await fileToData(file);d.fileName=file.name;d.fileType=file.type}catch(e){return showErrs('mf-err',['Could not read the certificate file.']),false}}
+  const r=registerMaterial(d);if(!r.ok)return showErrs('mf-err',r.errors),false;
+  save();refreshAllList();closeModal();toast(`Material ${r.material.id} registered. QR payload ready – see QR Identification.`,'ok');render();return false}
+async function toggleArchive(id,flag){if(!await confirmDialog(flag?`Archive ${id}? It stays in the genealogy and history but is hidden from stock lists.`:`Restore ${id}?`))return;const r=archiveMaterial(id,flag);if(!r.ok)return toast(r.errors[0],'err');save();toast(flag?'Archived.':'Restored.','ok');render()}
+
+/* ---- Material detail (shared by registry, QR lookup, search) ---- */
+function materialDetailHTML(id,opts){
+  opts=opts||{};const m=mat(id);if(!m)return `<div class="errbox">Material ${esc(id)} does not exist.</div>`;
+  const c=certOf(m);const root=mat(rootOf(id));const anc=ancestors(id);const desc=descendants(id);
+  const inspections=DB.inspections.filter(i=>i.materialId===id);
+  const cuts=DB.cuttings.filter(o=>o.parentMaterialId===id||o.childMaterialIds.includes(id));
+  const prods=productsForMaterial(id);
+  const stock=BUCKETS.map(b=>kv({availableStock:'Available',reserved:'Reserved',issued:'Issued',installed:'Installed',removed:'Removed',scrapped:'Scrapped'}[b],`${r3(m[b])} ${esc(m.unit)}`)).join('');
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><div><h2 style="font-size:20px;margin:0">${esc(m.id)} ${badge(m.status)} ${badge(m.qualityStatus)} ${m.archived?'<span class="badge">archived</span>':''}</h2><span class="mut">${esc(m.description)}</span></div>
+   <div><button class="btn ghost sm" onclick="go('qr','${m.id}')">QR code</button> <button class="btn ghost sm" onclick="go('genealogy','${m.id}')">Genealogy</button> ${m.availableStock>0&&!m.archived?`<button class="btn sm" onclick="go('cutting','${m.id}')">Record cutting</button> `:''}<button class="btn ghost sm" onclick="openMaterialForm('${m.id}')">Edit</button> <button class="btn ghost sm" onclick="openStockAction('${m.id}')">Stock action</button></div></div>
+   <div class="kv">${kv('Original parent material',link(root.id))}${kv('Direct parent',m.parentId?link(m.parentId):'— (original material)')}${kv('Grade',esc(m.grade))}${kv('Heat number',esc(m.heatNumber))}${kv('Batch',esc(m.batchNumber))}${kv('Supplier',esc(m.supplier))}${kv('Purchase order',esc(m.purchaseOrder))}${kv('Received',esc(m.receivedDate)+' by '+esc(m.receivedBy))}${kv('Dimensions',esc(dimText(m)))}${kv('Category',esc(m.category))}${kv('Current location',esc(m.location))}${kv('Remarks',esc(m.remarks))}</div></div>
+  <div class="grid g2"><div class="card"><h2>Stock</h2><div class="kv">${kv('Original quantity',`${r3(m.originalQuantity)} ${esc(m.unit)}`)}${stock}</div><p class="mut small" style="margin-top:8px">Child-piece quantities were moved out of the parent's stock when cut, so they are not counted twice.</p></div>
+   <div class="card"><h2>Certificate</h2><div class="kv">${kv('MTC / certificate no.',esc(c&&c.certificateNumber))}${kv('Status',badge(certStatus(m)))}${kv('Issue date',esc(c&&c.issueDate))}${kv('File',c&&c.fileData?`<a onclick="openCertFile('${c.id}')">${esc(c.fileReference)}</a>`:'none attached')}${kv('Source (certificate holder)',link(root.id))}</div><p class="mut small" style="margin-top:8px">${m.parentId?'Inherited from the original material.':''} TRACEROOT stores the reference only – it does not validate certificate contents.</p></div></div>
+  <div class="card"><h2>Lineage</h2><div class="path">${anc.map((a,i)=>i===anc.length-1?`<b>${esc(a)}</b>`:link(a)).join(' → ')}</div>
+   <p class="small"><b>Direct child pieces (${m.childIds.length}):</b> ${m.childIds.map(x=>link(x)).join(', ')||'none'}</p><p class="small"><b>All descendants (${desc.length}):</b> ${desc.map(x=>link(x)).join(', ')||'none'}</p></div>
+  <div class="card"><h2>Cutting history</h2>${table(['Operation','Date','Role','Process','Pieces','Scrap','Operator'],cuts.map(o=>[`<a onclick="go('cutsummary','${o.id}')">${esc(o.id)}</a>`,esc(o.date),o.parentMaterialId===id?'Cut this material':'Created this piece',esc(o.process),esc(o.childMaterialIds.join(', ')),`${o.scrapQuantity} ${esc(o.unit)}`,esc(o.operator)]),'This material has not been cut and was not created by cutting.')}</div>
+  <div class="card"><h2>Quality &amp; inspection history</h2>${table(['ID','Date','Type','Result','Inspector','Remarks'],inspections.map(i=>[esc(i.id),esc(i.date),esc(i.inspectionType),badge(i.result),esc(i.inspector),esc(i.remarks)]),'No inspections recorded for this exact piece.')}</div>
+  <div class="card"><h2>Final products linked (this piece and its descendants)</h2>${table(['Product','Component','Position','Qty','Status'],[...prods.entries()].flatMap(([pid,as])=>as.map(a=>[`<a onclick="go('product','${pid}')">${esc(pid)} – ${esc((prod(pid)||{}).name)}</a>`,link(a.materialId),esc(a.position),`${a.qty} ${esc(a.unit)}`,badge(a.status)])),'Not assigned to any product.')}</div>
+  ${opts.noHistory?'':`<div class="card"><h2>History (chronological)</h2>${table(['Time','Event','Description','Qty','By','Ref'],historyFor(id).map(h=>[fmtDT(h.timestamp),esc(h.eventType),esc(h.description),h.quantity==null?'':esc(h.quantity),esc(h.operator),esc(h.referenceId)]),'No history.')}</div>`}`;
+}
+function pDetail(id){return `<div class="head"><h1>Material record</h1><button class="btn ghost" onclick="history.back()">← Back</button></div>`+materialDetailHTML(id)}
+async function openCertFile(cid){const c=cert(cid);if(!c||!c.fileData)return toast('No file stored.','err');const b=dataUrlToBlob(c.fileData);const u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=c.fileReference||'certificate';a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
+
+/* ---- Stock action modal ---- */
+function openStockAction(id){
+  const m=mat(id);openModal('Stock action – '+id,`<div id="sa-err"></div><div class="note">Available ${r3(m.availableStock)} · Reserved ${r3(m.reserved)} (general ${genReserved(m)}) · Issued ${r3(m.issued)} (general ${genIssued(m)}) · Installed ${r3(m.installed)} · Scrapped ${r3(m.scrapped)} ${esc(m.unit)}<br>Reservation, issue and installation for a <b>product</b> are recorded in Product Traceability. Installation is always a separate step.</div>
+  <form novalidate onsubmit="return submitStock(event,'${id}')"><div class="form">${fsel('Action','action',[['reserve','Reserve (available → reserved)'],['release','Release reservation'],['issue','Issue to shop floor'],['return','Return issued to stock'],['scrap','Scrap from available'],['move','Change location']],'reserve')}
+  ${fin('Quantity ('+esc(m.unit)+')','qty','',{type:'number',attrs:'step="any" min="0"'})}${fin('Reason / note / new location','extra','',{cls:'wide',attrs:'placeholder="required for scrap and location change"'})}</div>
+  <div class="mf"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Apply</button></div></form>`)}
+function submitStock(ev,id){ev.preventDefault();const d=formData(ev.target);const r=applyStockAction(id,d.action,d.qty,d.extra);if(!r.ok)return showErrs('sa-err',r.errors),false;save();closeModal();toast('Stock action recorded in history.','ok');render();return false}
+
+/* ---- QR Identification ---- */
+const SCAN={stream:null,raf:0,det:null,busy:false};
+function pQR(id){
+  const sel=id&&mat(id)?id:'';
+  return `<div class="head"><h1>QR Identification</h1></div>
+  <div class="note warn"><b>Direct marking on steel.</b> The QR code is meant to be laser-marked or dot-peen marked directly on the steel – not applied as a sticker. This software only generates the digital marking file; it does <b>not</b> engrave steel or confirm that marking happened. Readability depends on size, surface finish, contrast, depth and lighting – test on the real steel before factory use. Keep the human-readable ID as fallback.</div>
+  ${dlMaterials('dl-qr')}
+  <div class="grid g2"><div class="card"><h2>1. Marking file for a material</h2>
+   <div class="filters"><label class="f" style="flex:1"><span>Material ID</span><input id="qr-id" list="dl-qr" value="${esc(sel)}" placeholder="e.g. MAT-0001" onchange="qrShow()"></label><button class="btn dark" onclick="qrShow()">Show QR</button></div>
+   <div id="qr-out">${sel?qrOut(sel):'<p class="mut">Choose a registered material to see its QR code.</p>'}</div></div>
+  <div class="card"><h2>2. Scan / retrieve a record</h2>
+   <p class="small mut">Camera permission is requested only when you press Start. Works on HTTPS or localhost.</p>
+   <button class="btn" id="scan-start" onclick="startScan()">Start camera scan</button> <button class="btn ghost" onclick="stopScan(true)">Stop</button>
+   <video id="scan-video" playsinline muted></video><p id="scan-msg" class="small mut"></p>
+   <hr style="border:0;border-top:1px solid var(--line)">
+   <div class="filters" style="margin-top:10px"><label class="f" style="flex:1"><span>Manual entry – Material ID or QR text</span><input id="man-id" list="dl-qr" placeholder="MAT-0001 or TRACEROOT://MATERIAL/MAT-0001" onkeydown="if(event.key==='Enter')manualLookup()"></label><button class="btn dark" onclick="manualLookup()">Look up</button></div>
+   <div class="filters"><label class="f" style="flex:1"><span>Decode a QR photo (image file)</span><input type="file" accept="image/*" onchange="decodeImage(this)"></label></div>
+   <button class="btn ghost sm" onclick="demoScan()">Demo: simulate scanning a piece (not a real scan)</button></div></div>
+  <div id="lookup-out"></div>`}
+function qrOut(id){const m=mat(id);if(!m)return `<div class="errbox">Material ${esc(id)} not found.</div>`;
+  return `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${qrBox(id,190)}<div><p><b>${esc(id)}</b><br><span class="mut small">${esc(m.description)} · heat ${esc(m.heatNumber)}</span></p>
+  <button class="btn sm" onclick="downloadQR('${id}','svg')">Download SVG (vector, for marking software)</button> <button class="btn ghost sm" onclick="downloadQR('${id}','png')">Download PNG</button> <button class="btn ghost sm" onclick="printQRs(['${id}'])">Print marking sheet</button>
+  <p class="small mut" style="max-width:340px">The QR stores only the identifier above, never the certificate or history. Pure black/white, 4-module quiet zone, error correction level Q.</p></div></div>`}
+function qrShow(){const id=parseScan($('#qr-id').value);$('#qr-out').innerHTML=id?qrOut(id):'<p class="mut">Enter a Material ID.</p>'}
+function showLookup(raw,source){
+  const id=parseScan(raw);const box=$('#lookup-out');if(!box)return;
+  if(!id){box.innerHTML=`<div class="errbox">Nothing to look up. Enter a Material ID.</div>`;return}
+  const m=mat(id);
+  box.innerHTML=!m?`<div class="errbox"><b>Unknown material.</b> "${esc(id)}" (decoded from: ${esc(raw)}) is not registered in this browser's TRACEROOT data. Check the ID, or the code may belong to another system/computer.</div>`
+   :`<div class="note"><b>Lookup result</b> – source: ${esc(source)}</div>`+materialDetailHTML(id,{noHistory:false})}
+function manualLookup(){showLookup($('#man-id').value,'manual entry')}
+function demoScan(){const cand=mat('MAT-0001-A-01')||DB.materials.find(m=>m.parentId)||DB.materials[0];if(!cand)return toast('No materials to demo with.','err');showLookup(qrPayload(cand.id),'DEMO / SIMULATED – no camera scan occurred')}
+async function decodeText(source){ // source: video, canvas or ImageBitmap
+  if('BarcodeDetector' in window){try{SCAN.det=SCAN.det||new BarcodeDetector({formats:['qr_code']});const r=await SCAN.det.detect(source);if(r.length)return r[0].rawValue}catch(e){}}
+  if(typeof jsQR!=='undefined'){const w=source.videoWidth||source.width,h=source.videoHeight||source.height;if(!w)return null;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(source,0,0,w,h);const d=x.getImageData(0,0,w,h);const r=jsQR(d.data,w,h);return r?r.data:null}
+  return null}
+async function decodeImage(inp){const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);const img=new Image();img.onload=async()=>{const t=await decodeText(img);URL.revokeObjectURL(url);if(t)showLookup(t,'decoded from image file');else $('#lookup-out').innerHTML='<div class="errbox">No QR code could be decoded from this image (or no decoder is available offline). Use manual entry.</div>'};img.onerror=()=>{$('#lookup-out').innerHTML='<div class="errbox">Could not read this image.</div>'};img.src=url}
+async function startScan(){
+  stopScan();const msg=$('#scan-msg');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Camera scanning is not supported in this browser/context (needs HTTPS or localhost). Use manual ID entry or image decoding.';return}
+  if(!('BarcodeDetector' in window)&&typeof jsQR==='undefined'){msg.textContent='No QR decoder available (jsQR library needs internet on first load). Use manual entry.';return}
+  try{SCAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+  catch(e){msg.innerHTML=`<span class="warn-text">Camera unavailable: ${esc(e.name==='NotAllowedError'?'permission was denied – allow camera access in the browser, or use manual entry.':e.message)}</span>`;return}
+  const v=$('#scan-video');v.srcObject=SCAN.stream;v.style.display='block';try{await v.play()}catch(e){}
+  msg.textContent='Scanning… hold the engraved QR steady in view, with good lighting.';
+  const tick=async()=>{if(!SCAN.stream)return;if(!SCAN.busy&&v.readyState>=2){SCAN.busy=true;const t=await decodeText(v);SCAN.busy=false;if(t&&SCAN.stream){stopScan();$('#scan-msg').textContent='QR decoded.';showLookup(t,'REAL camera scan');return}}SCAN.raf=requestAnimationFrame(tick)};
+  SCAN.raf=requestAnimationFrame(tick)}
+function stopScan(manual){cancelAnimationFrame(SCAN.raf);if(SCAN.stream){SCAN.stream.getTracks().forEach(t=>t.stop());SCAN.stream=null}const v=$('#scan-video');if(v){v.style.display='none';v.srcObject=null}if(manual){const m=$('#scan-msg');if(m)m.textContent='Scanner stopped.'}}
+
+/* ---- Genealogy ---- */
+function treeHTML(id,hl,seen){seen=seen||new Set();const m=mat(id);if(!m||seen.has(id))return '';seen.add(id);
+  return `<li><a class="node ${id===hl?'hl':''}" onclick="go('detail','${id}')">${esc(id)}</a> <span class="mut small">${r3(m.availableStock)}/${r3(m.originalQuantity)} ${esc(m.unit)}</span> ${badge(m.status)}${m.archived?' <span class="badge">archived</span>':''}${m.childIds.length?`<ul>${m.childIds.map(c=>treeHTML(c,hl,seen)).join('')}</ul>`:''}</li>`}
+function pGenealogy(id){
+  const sel=id&&mat(id)?id:'';const roots=DB.materials.filter(m=>!m.parentId);
+  let body;
+  if(sel){const m=mat(sel);const r=rootOf(sel);const anc=ancestors(sel);const desc=descendants(sel);
+    body=`<div class="card"><h2>${esc(sel)} – lineage</h2><div class="kv">${kv('Original parent material',link(r))}${kv('Direct parent',m.parentId?link(m.parentId):'— (original)')}${kv('Direct children',m.childIds.length)}${kv('All descendants',desc.length)}${kv('Depth',anc.length-1)}</div>
+    <p style="margin-top:10px"><b>Path from original sheet:</b></p><div class="path">${anc.map(a=>a===sel?`<b>${esc(a)}</b>`:link(a)).join(' → ')}</div>
+    <p>${m.parentId?`<button class="btn ghost sm" onclick="go('genealogy','${m.parentId}')">↑ Go to parent</button> `:''}<button class="btn ghost sm" onclick="go('detail','${sel}')">Open record</button></p></div>
+    <div class="card"><h2>Tree of original material ${esc(r)} (selected piece highlighted)</h2><ul class="tree">${treeHTML(r,sel)}</ul></div>
+    <div class="card"><h2>Parent → child paths</h2>${leafPaths(r).map(p=>`<div class="path">${p.map(esc).join(' → ')}</div>`).join('')}</div>`;
+  }else body=`<div class="card"><h2>All original materials</h2>${roots.length?`<ul class="tree">${roots.map(r=>treeHTML(r.id,'')).join('')}</ul>`:'<p class="mut">No materials registered.</p>'}</div>
+    <div class="card"><h2>Parent → child paths</h2>${roots.flatMap(r=>leafPaths(r.id)).filter(p=>p.length>1).map(p=>`<div class="path">${p.map(esc).join(' → ')}</div>`).join('')||'<p class="mut">No cutting has been recorded yet, so no parent–child links exist.</p>'}</div>`;
+  return `<div class="head"><h1>Material Genealogy</h1></div>${dlMaterials('dl-gen')}<div class="card"><div class="filters"><label class="f" style="flex:1"><span>Material ID (any level)</span><input id="gen-id" list="dl-gen" value="${esc(sel)}" placeholder="e.g. MAT-0001-A-01" onkeydown="if(event.key==='Enter')genGo()"></label><button class="btn dark" onclick="genGo()">Show genealogy</button><button class="btn ghost" onclick="go('genealogy')">Show all</button></div></div>${body}`}
+function genGo(){const id=parseScan($('#gen-id').value);if(!id)return go('genealogy');if(!mat(id))return toast(`Material ${id} not found.`,'err');go('genealogy',id)}
+
+/* ---- Cutting ---- */
+function pCutting(pre){
+  const sel=pre&&mat(pre)?pre:'';
+  return `<div class="head"><h1>Cutting &amp; Piece Creation</h1></div>${dlMaterials('dl-cut',m=>!m.archived&&m.availableStock>0)}
+  <form id="cut-form" novalidate onsubmit="return submitCutting(event)"><div id="cut-err"></div>
+  <div class="card"><h2>Step 1 – Select parent material</h2><label class="f"><span>Parent Material ID <b class="req">*</b></span><input name="parentId" id="cut-parent" list="dl-cut" value="${esc(sel)}" placeholder="type or choose an ID" onchange="cutParent()" oninput="cutParent()"></label><div id="cut-info" style="margin-top:10px"></div></div>
+  <div class="card"><h2>Step 2 – Cutting details</h2><div class="form">${fin('Cutting operation ID','id',nextSimpleId('CUT',DB.cuttings,4),{})}${fin('Cutting date','date',today(),{type:'date',req:1})}${fin('Operator','operator',DB.settings.operator,{req:1})}${fsel('Process type','process',PROCS,'Plasma cutting',{req:1})}
+   ${fin('Number of child pieces','n','2',{type:'number',attrs:'min="1" max="50" onchange="cutSetCount(this.value)" id="cut-n"'})}${fin('Scrap / cutting loss (<span class="ul">kg</span>)','scrap','0',{type:'number',attrs:'step="any" min="0" oninput="cutCalc()"'})}${ftxt('Remarks','remarks','')}</div></div>
+  <div class="card"><h2>Step 3 – Child pieces</h2><p class="small mut">IDs are generated automatically (letters for first-level pieces, numbers below). Each child inherits heat number, grade, supplier and the source certificate, and gets its own QR. Quantities use the parent's unit (<span class="ul">kg</span>) – no unit mixing.</p>
+   <div class="tw"><table><thead><tr><th>#</th><th>Length (mm)</th><th>Width (mm)</th><th>Thickness/Ø (mm)</th><th>Quantity (<span class="ul">kg</span>)</th><th></th></tr></thead><tbody id="cut-rows"></tbody></table></div>
+   <p><button type="button" class="btn ghost sm" onclick="cutSetCount(cutRows().length+1)">+ Add child piece</button></p><div id="cut-calc" class="note"></div></div>
+  <div class="card"><h2>Step 4 – Confirm</h2><p class="small mut">Parent stock is reduced by the allocated quantity plus scrap. The parent record is kept; children are linked to it.</p><button class="btn">Record cutting operation</button></div></form>
+  <div class="card"><h2>Cutting operations</h2>${table(['Operation','Date','Parent','Children','Allocated','Scrap','Process','Operator',''],[...DB.cuttings].reverse().map(o=>[esc(o.id),esc(o.date),link(o.parentMaterialId),esc(o.childMaterialIds.join(', ')),`${o.outputQuantity} ${esc(o.unit)}`,`${o.scrapQuantity} ${esc(o.unit)}`,esc(o.process),esc(o.operator),`<button class="btn ghost sm" onclick="go('cutsummary','${o.id}')">Summary</button>`]),'No cutting operations recorded yet.')}</div>`}
+function cutRowHTML(i,v){v=v||{};const inp=(c,x,ex)=>`<td><input class="${c}" type="number" step="any" min="0" value="${esc(x==null?'':x)}" ${ex||''}></td>`;return `<tr><td>${i+1}</td>${inp('cr-l',v.length)}${inp('cr-w',v.width)}${inp('cr-t',v.thickness)}${inp('cr-q',v.qty,'oninput="cutCalc()"')}<td><button type="button" class="btn ghost sm" onclick="cutDel(this)">✕</button></td></tr>`}
+function cutRows(){return [...document.querySelectorAll('#cut-rows tr')].map(t=>({length:t.querySelector('.cr-l').value,width:t.querySelector('.cr-w').value,thickness:t.querySelector('.cr-t').value,qty:t.querySelector('.cr-q').value}))}
+function cutSetCount(n){n=Math.max(1,Math.min(50,parseInt(n)||1));const cur=cutRows();$('#cut-rows').innerHTML=Array.from({length:n},(_,i)=>cutRowHTML(i,cur[i])).join('');$('#cut-n').value=n;cutCalc()}
+function cutDel(b){if(cutRows().length<=1)return toast('At least one child piece is required.','err');b.closest('tr').remove();cutSetCount(cutRows().length)}
+function cutParent(){const id=parseScan($('#cut-parent').value);const m=mat(id);const box=$('#cut-info');
+  document.querySelectorAll('.ul').forEach(s=>s.textContent=m?m.unit:'unit');
+  if(!id)box.innerHTML='';else if(!m)box.innerHTML=`<div class="errbox">No material with ID ${esc(id)}.</div>`;
+  else box.innerHTML=`<div class="kv">${kv('Material ID',link(m.id))}${kv('Dimensions',esc(dimText(m)))}${kv('Available stock',`<b>${r3(m.availableStock)} ${esc(m.unit)}</b>`)}${kv('Status',badge(m.status))}${kv('Heat number',esc(m.heatNumber))}${kv('Certificate',badge(certStatus(m)))}</div>${m.availableStock<=0?'<p class="warn-text">No available stock – this material cannot be cut.</p>':''}${m.archived?'<p class="warn-text">Archived.</p>':''}`;cutCalc()}
+function cutCalc(){const m=mat(parseScan($('#cut-parent')?$('#cut-parent').value:''));const box=$('#cut-calc');if(!box)return;
+  const sum=cutRows().reduce((s,r)=>s+(num(r.qty)||0),0);const sc=num($('#cut-form').scrap.value)||0;
+  if(!m){box.innerHTML='Select a parent material to see the stock calculation.';return}
+  const rem=r3(m.availableStock-sum-sc);box.className='note'+(rem<0?' warn':'');
+  box.innerHTML=`Parent available <b>${r3(m.availableStock)}</b> − child pieces <b>${r3(sum)}</b> − scrap <b>${r3(sc)}</b> = remaining parent stock <b class="${rem<0?'warn-text':''}">${rem} ${esc(m.unit)}</b>${rem<0?' – exceeds available stock!':''}`}
+function submitCutting(ev){ev.preventDefault();const d=formData(ev.target);d.children=cutRows();const r=performCutting(d);if(!r.ok)return showErrs('cut-err',r.errors),false;save();toast(`${r.op.id}: ${r.op.childMaterialIds.length} child piece(s) created.`,'ok');go('cutsummary',r.op.id);return false}
+function afterCutting(){cutSetCount(2);cutParent()}
+function cutSummaryData(o){const p=mat(o.parentMaterialId);return {o,p,kids:o.childMaterialIds.map(mat).filter(Boolean)}}
+function pCutSummary(id){const o=DB.cuttings.find(c=>c.id===id);if(!o)return `<div class="errbox">Cutting operation not found.</div>`;const {p,kids}=cutSummaryData(o);
+  return `<div class="head"><h1>Cutting summary – ${esc(o.id)}</h1><div><button class="btn ghost" onclick="go('cutting')">← Cutting</button> <button class="btn" onclick="printCutSummary('${o.id}')">Print summary</button> <button class="btn ghost" onclick="exportCutSummary('${o.id}')">Export CSV</button></div></div>
+  <div class="card"><div class="kv">${kv('Parent material',link(o.parentMaterialId))}${kv('Date',esc(o.date))}${kv('Operator',esc(o.operator))}${kv('Process',esc(o.process))}${kv('Quantity consumed',`${o.inputQuantity} ${esc(o.unit)}`)}${kv('Allocated to children',`${o.outputQuantity} ${esc(o.unit)}`)}${kv('Scrap / loss',`${o.scrapQuantity} ${esc(o.unit)}`)}${kv('Parent stock',`${o.parentStockBefore} → <b>${o.parentStockAfter}</b> ${esc(o.unit)}`)}${kv('Heat number (inherited)',esc(p&&p.heatNumber))}${kv('Remarks',esc(o.remarks))}</div></div>
+  <div class="card"><h2>New child pieces</h2><div style="display:flex;gap:14px;flex-wrap:wrap">${kids.map(k=>`<div class="card" style="margin:0"><div>${link(k.id)}<br><span class="small mut">${esc(dimText(k))}<br>${r3(k.originalQuantity)} ${esc(k.unit)} · ${esc(k.status)}</span></div>${qrBox(k.id,130)}</div>`).join('')}</div>
+  <p class="small mut" style="margin-top:10px">Parent keeps its history; remaining physical stock is ${o.parentStockAfter} ${esc(o.unit)}. Child quantities were taken out of the parent, so nothing is double-counted. QR files are digital only – physical marking must be done and verified separately.</p>
+  <button class="btn ghost" onclick="printQRs(${esc(JSON.stringify(o.childMaterialIds))},'Cutting ${esc(o.id)} – QR marking file')">Print QR marking sheet</button></div>`}
+function printCutSummary(id){const o=DB.cuttings.find(c=>c.id===id);const {p,kids}=cutSummaryData(o);
+  $('#printArea').innerHTML=`<h2>TRACEROOT – Cutting summary ${esc(o.id)}</h2><p>Parent ${esc(o.parentMaterialId)} (heat ${esc(p.heatNumber)}) · ${esc(o.date)} · ${esc(o.operator)} · ${esc(o.process)}<br>Consumed ${o.inputQuantity} ${esc(o.unit)} = children ${o.outputQuantity} + scrap ${o.scrapQuantity}. Parent stock ${o.parentStockBefore} → ${o.parentStockAfter} ${esc(o.unit)}.</p><table border="1" cellpadding="4" style="border-collapse:collapse"><tr><th>Piece</th><th>Dimensions</th><th>Qty</th></tr>${kids.map(k=>`<tr><td>${esc(k.id)}</td><td>${esc(dimText(k))}</td><td>${r3(k.originalQuantity)} ${esc(k.unit)}</td></tr>`).join('')}</table><div>${kids.map(k=>`<div class="pq">${qrSvg(qrPayload(k.id),150)||''}<div style="font:bold 13px monospace">${esc(k.id)}</div></div>`).join('')}</div>`;try{window.print()}catch(e){toast('Printing not available.','err')}}
+function exportCutSummary(id){const o=DB.cuttings.find(c=>c.id===id);const {kids}=cutSummaryData(o);
+  download(`traceroot_cutting_${id}.csv`,toCSV(['Cutting op','Parent','Child ID','Length mm','Width mm','Thickness mm','Quantity','Unit','Heat number','QR payload','Parent stock before','Parent stock after','Scrap'],kids.map(k=>[o.id,o.parentMaterialId,k.id,k.dimensions.length,k.dimensions.width,k.dimensions.thickness,k.originalQuantity,k.unit,k.heatNumber,qrPayload(k.id),o.parentStockBefore,o.parentStockAfter,o.scrapQuantity])),'text/csv')}
+
+/* ---- Inventory ---- */
+function pInventory(){const f=UI.inv;
+  const grades=[...new Set(DB.materials.map(m=>m.grade))];
+  return `<div class="head"><h1>Inventory &amp; Stock</h1></div><div class="card"><div class="filters">
+   ${fsel('Type','type',[['','All'],...CATS],f.type,{attrs:'onchange="invRefresh()" id="if-type"'})}${fin('Grade','grade',f.grade,{attrs:'oninput="invRefresh()" id="if-grade" placeholder="contains…"'})}${fin('Heat number','heat',f.heat,{attrs:'oninput="invRefresh()" id="if-heat"'})}
+   ${fin('Parent ID','parent',f.parent,{attrs:'oninput="invRefresh()" id="if-parent" placeholder="e.g. MAT-0001-A"'})}${fin('Location','loc',f.loc,{attrs:'oninput="invRefresh()" id="if-loc"'})}
+   ${fsel('Stock status','status',[['','All'],'Available','Reserved','Issued','Installed','Removed','Scrapped','Fully cut'],f.status,{attrs:'onchange="invRefresh()" id="if-status"'})}${fsel('Certificate','cert',[['','All'],...CERT_ST],f.cert,{attrs:'onchange="invRefresh()" id="if-cert"'})}</div>
+   <div id="inv-body">${invTable()}</div></div>`}
+function invRefresh(){const g=i=>$(i).value;UI.inv={type:g('#if-type'),grade:g('#if-grade'),heat:g('#if-heat'),parent:g('#if-parent'),loc:g('#if-loc'),status:g('#if-status'),cert:g('#if-cert')};$('#inv-body').innerHTML=invTable()}
+function invTable(){const f=UI.inv;const has=(v,q)=>!q||String(v||'').toLowerCase().includes(q.toLowerCase());
+  const rows=DB.materials.filter(m=>!m.archived&&(!f.type||m.category===f.type)&&has(m.grade,f.grade)&&has(m.heatNumber,f.heat)&&has(m.parentId,f.parent)&&has(m.location,f.loc)&&(!f.status||m.status===f.status)&&(!f.cert||certStatus(m)===f.cert));
+  return table(['ID','Description','Grade','Heat','Parent','Dimensions','Available','Reserved','Issued','Installed','Scrapped','Location','Status',''],rows.map(m=>[link(m.id),esc(m.description),esc(m.grade),esc(m.heatNumber),m.parentId?link(m.parentId):'—',esc(dimText(m)),`${r3(m.availableStock)} ${esc(m.unit)}`,r3(m.reserved),r3(m.issued),r3(m.installed),r3(m.scrapped),esc(m.location),badge(m.status),`<button class="btn ghost sm" onclick="openStockAction('${m.id}')">Action</button>`]),'No inventory matches the filters.')}
+
+/* ---- Certificates & Quality ---- */
+function pCerts(){
+  const t=UI.certTab;
+  const tabs=`<div class="tabs"><button class="${t==='certs'?'on':''}" onclick="UI.certTab='certs';render()">Certificates</button><button class="${t==='insp'?'on':''}" onclick="UI.certTab='insp';render()">Inspections</button></div>`;
+  if(t==='certs'){
+    const rows=DB.certificates.map(c=>{const m=mat(c.materialId);if(!m)return null;const n=1+descendants(m.id).length;
+      return [esc(c.certificateNumber||'—'),link(m.id),esc(m.heatNumber),esc(m.supplier),esc(m.grade),esc(c.issueDate),c.fileData?`<a onclick="openCertFile('${c.id}')">${esc(c.fileReference)}</a>`:'<span class="mut">none</span>',badge(c.verificationStatus),n,`<button class="btn ghost sm" onclick="openCertForm('${c.id}')">Edit / attach</button>`]}).filter(Boolean);
+    return `<div class="head"><h1>Certificates &amp; Quality</h1></div>${tabs}<div class="note">One certificate record belongs to each original material; all child pieces keep the link to it. "Verified" is a status set by a person – TRACEROOT does not validate certificate contents. Files are kept in browser storage (max 400 KB each); production systems need secure server-side document storage.</div><div class="card">${table(['Certificate no.','Original material','Heat no.','Supplier','Grade','Issue date','File','Status','Linked pieces','Actions'],rows,'No certificate records.')}</div>`}
+  const q=UI.inspQ.toUpperCase();const list=[...DB.inspections].reverse().filter(i=>!q||i.materialId.includes(q));
+  return `<div class="head"><h1>Certificates &amp; Quality</h1></div>${tabs}${dlMaterials('dl-insp',m=>!m.archived)}
+  <div class="card"><h2>Record inspection</h2><div id="in-err"></div><form novalidate onsubmit="return submitInsp(event)"><div class="form">${fin('Material ID','materialId','',{req:1,attrs:'list="dl-insp"'})}${fsel('Inspection type','type',INSP_TYPES,'Visual',{req:1})}${fin('Inspection date','date',today(),{type:'date',req:1})}${fin('Inspector','inspector',DB.settings.operator,{req:1})}${fsel('Result','result',INSP_RES,'Pass',{req:1})}${ftxt('Remarks','remarks','')}</div><div class="mf"><button class="btn">Add inspection record</button></div></form>
+  <p class="small mut">Inspection records are append-only – to correct one, add a new record that supersedes it. The latest result sets the piece's quality status.</p></div>
+  <div class="card"><div class="filters"><label class="f"><span>Filter by Material ID</span><input id="insp-q" value="${esc(UI.inspQ)}" oninput="UI.inspQ=this.value;$('#insp-body').innerHTML=inspTable()"></label></div><div id="insp-body">${inspTable()}</div></div>`}
+function inspTable(){const q=UI.inspQ.toUpperCase();const list=[...DB.inspections].reverse().filter(i=>!q||i.materialId.includes(q));return table(['ID','Material','Date','Type','Result','Inspector','Remarks'],list.map(i=>[esc(i.id),link(i.materialId),esc(i.date),esc(i.inspectionType),badge(i.result),esc(i.inspector),esc(i.remarks)]),'No inspection records.')}
+function submitInsp(ev){ev.preventDefault();const r=addInspection(formData(ev.target));if(!r.ok)return showErrs('in-err',r.errors),false;save();toast('Inspection recorded.','ok');render();return false}
+function openCertForm(cid){const c=cert(cid);openModal('Certificate – '+c.materialId,`<div id="cf-err"></div><form novalidate onsubmit="return submitCert(event,'${cid}')"><div class="form">${fin('Certificate number','certificateNumber',c.certificateNumber)}${fin('Issue date','issueDate',c.issueDate,{type:'date'})}${fsel('Status','verificationStatus',CERT_ST,c.verificationStatus)}<label class="f"><span>Attach / replace file (max 400 KB)</span><input type="file" name="file" accept=".pdf,image/*"></label>${ftxt('Remarks','remarks',c.remarks)}</div><p class="small mut">Changes are written to the material history; previous values are kept there.</p><div class="mf"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`)}
+async function submitCert(ev,cid){ev.preventDefault();const f=ev.target;const d=formData(f);const file=f.file.files[0];
+  if(file){if(file.size>MAX_FILE)return showErrs('cf-err',[`File is ${Math.round(file.size/1024)} KB – browser storage limit is 400 KB.`]),false;d.fileData=await fileToData(file);d.fileName=file.name;d.fileType=file.type}
+  const r=updateCertificate(cid,d);if(!r.ok)return showErrs('cf-err',r.errors),false;save();closeModal();toast('Certificate updated and logged.','ok');render();return false}
+
+/* ---- Products ---- */
+function pProducts(){
+  return `<div class="head"><h1>Product Traceability</h1><button class="btn" onclick="openProductForm()">+ Create product / assembly</button></div>
+  <div class="card">${table(['Product ID','Name','Type','Work order','Customer / project','Start','Status','Components','Installed',''],DB.products.map(p=>{const as=DB.assignments.filter(a=>a.productId===p.id&&a.status!=='Cancelled');return [esc(p.id),esc(p.name),esc(p.type),esc(p.workOrder),esc(p.customer),esc(p.startDate),badge(p.status),as.length,as.filter(a=>a.status==='Installed').length,`<button class="btn ghost sm" onclick="go('product','${p.id}')">Open</button>`]}),'No products yet. Create the first product or assembly.')}</div>`}
+function openProductForm(){openModal('Create product / assembly',`<div id="pf-err"></div><form novalidate onsubmit="return submitProduct(event)"><div class="form">${fin('Product / assembly ID','id','',{attrs:'placeholder="auto-generate"'})}${fin('Product name','name','',{req:1})}${fin('Product type','type','Boiler',{req:1})}${fin('Work order','workOrder','',{req:1})}${fin('Project / customer reference','customer','')}${fin('Start date','startDate',today(),{type:'date',req:1})}${fsel('Production status','status',PROD_ST,'Planned',{req:1})}${ftxt('Remarks','remarks','')}</div><div class="mf"><button type="button" class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn">Create</button></div></form>`)}
+function submitProduct(ev){ev.preventDefault();const r=createProduct(formData(ev.target));if(!r.ok)return showErrs('pf-err',r.errors),false;save();closeModal();toast(`Product ${r.product.id} created.`,'ok');go('product',r.product.id);return false}
+function productTraceHTML(pid){const p=prod(pid);const as=DB.assignments.filter(a=>a.productId===pid&&a.status!=='Cancelled');
+  return table(['Component','Position','Qty','Status','Original parent','Lineage','Heat no.','Certificate','Last inspection','Cut by'],as.map(a=>{const m=mat(a.materialId);const c=certOf(m);const li=lastInspection(m.id);const r=rootOf(m.id);
+    return [link(m.id),esc(a.position),`${a.qty} ${esc(a.unit)}`,badge(a.status),link(r),`<span class="small">${esc(pathText(m.id))}</span>`,esc(m.heatNumber),esc(c&&c.certificateNumber||'—')+'<br>'+badge(certStatus(m)),li?`${esc(li.inspectionType)}: ${badge(li.result)}<br><span class="small mut">${esc(li.date)}</span>`:`<span class="mut small">none (${esc(m.qualityStatus)})</span>`,m.createdByCut?`<a onclick="go('cutsummary','${m.createdByCut}')">${esc(m.createdByCut)}</a>`:'—']}),'No components assigned.')}
+function pProduct(pid){const p=prod(pid);if(!p)return `<div class="errbox">Product ${esc(pid)} not found.</div>`;
+  const as=DB.assignments.filter(a=>a.productId===pid);
+  const acts=a=>{const b=[];const B=(act,l,cls)=>b.push(`<button class="btn ${cls||'ghost'} sm" onclick="asgAct('${a.id}','${act}')">${l}</button>`);
+    if(a.status==='Assigned'){B('issue','Issue','');B('cancel','Cancel assignment')}
+    if(a.status==='Issued')B('install','Install','');if(a.status==='Installed')B('remove','Remove');
+    if(['Assigned','Issued','Installed','Removed'].includes(a.status))B('scrap','Scrap');return b.join(' ')};
+  return `<div class="head"><h1>${esc(p.id)} – ${esc(p.name)}</h1><button class="btn ghost" onclick="go('products')">← Products</button></div>
+  <div class="card"><div class="kv">${kv('Type',esc(p.type))}${kv('Work order',esc(p.workOrder))}${kv('Customer / project',esc(p.customer))}${kv('Start',esc(p.startDate))}${kv('Status',badge(p.status))}${kv('Remarks',esc(p.remarks))}</div>
+   <div class="filters" style="margin-top:10px"><label class="f"><span>Change production status</span><select id="prod-st" onchange="setProdStatus('${p.id}',this.value)">${PROD_ST.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></label></div></div>
+  <div class="card"><h2>Assign component</h2><div class="note">Assigning only <b>reserves</b> the piece. Issue and Installation are separate actions below.</div><div id="as-err"></div>${dlMaterials('dl-asg',m=>!m.archived&&m.availableStock>0)}
+   <form novalidate onsubmit="return submitAssign(event,'${p.id}')"><div class="form">${fin('Component Material ID','materialId','',{req:1,attrs:'list="dl-asg" placeholder="available pieces"'})}${fin('Component description','description','')}${fin('Intended installation position','position','',{req:1})}${fin('Quantity (blank = all available)','qty','',{type:'number',attrs:'step="any" min="0"'})}${fin('Assignment date','date',today(),{type:'date',req:1})}${fin('Assigned by','assignedBy',DB.settings.operator,{req:1})}</div><div class="mf"><button class="btn">Assign component</button></div></form></div>
+  <div class="card"><h2>Components</h2>${table(['Component','Description','Position','Qty','Assigned','Installed','Status','Actions'],as.map(a=>[link(a.materialId),esc(a.description),esc(a.position),`${a.qty} ${esc(a.unit)}`,esc(a.assignedDate),esc(a.installedDate||'—'),badge(a.status),acts(a)]),'No components assigned yet.')}</div>
+  <div class="card"><h2>Traceability of each component</h2>${productTraceHTML(pid)}</div>`}
+function setProdStatus(pid,v){const p=prod(pid);p.status=v;save();toast('Production status updated.','ok');render()}
+function submitAssign(ev,pid){ev.preventDefault();const d=formData(ev.target);d.productId=pid;const r=assignComponent(d);if(!r.ok)return showErrs('as-err',r.errors),false;save();toast(`${r.assignment.materialId} assigned (reserved, not installed).`,'ok');render();return false}
+async function asgAct(aid,act){if(act==='scrap'||act==='remove'||act==='cancel'){if(!await confirmDialog(`Confirm "${act}" for ${aid}? This is recorded in the material history.`))return}
+  const r=advanceAssignment(aid,act);if(!r.ok)return toast(r.errors[0],'err');save();toast('Recorded: '+act,'ok');render()}
+
+/* ---- Traceability Search ---- */
+function pSearch(){
+  return `<div class="head"><h1>Traceability Search</h1></div>${dlMaterials('dl-s')}<div class="card"><div class="note">Two-way search: <b>Material → products</b>, <b>Product → materials</b>, and <b>Heat number → affected products</b> (impact analysis). Results are generated from stored genealogy and assignments.</div>
+  <div class="filters"><label class="f" style="flex:1;min-width:240px"><span>Material ID, Product ID or Heat number</span><input id="s-q" list="dl-s" value="${esc(UI.searchQ)}" placeholder="MAT-0001-A-01 · PROD-B001 · H45872" onkeydown="if(event.key==='Enter')searchGo()"></label>
+  ${fsel('Search by','mode',[['auto','Auto-detect'],['material','Material ID'],['product','Product ID'],['heat','Heat number']],UI.searchMode,{attrs:'id="s-mode"'})}<button class="btn" onclick="searchGo()">Search</button></div></div><div id="s-out">${UI.searchQ?searchResult():''}</div>`}
+function searchGo(){UI.searchQ=$('#s-q').value;UI.searchMode=$('#s-mode').value;$('#s-out').innerHTML=searchResult()}
+function searchResult(){
+  const raw=tr(UI.searchQ);if(!raw)return '<div class="errbox">Enter something to search for.</div>';const up=parseScan(raw);let mode=UI.searchMode;
+  if(mode==='auto')mode=mat(up)?'material':prod(up)?'product':DB.materials.some(m=>m.heatNumber.toLowerCase()===raw.toLowerCase())?'heat':'none';
+  if(mode==='material'){if(!mat(up))return `<div class="errbox">No material with ID "${esc(raw)}".</div>`;return `<div class="note"><b>Direction A – Material → products.</b> Showing ${esc(up)}, its genealogy, certificate, history and every product containing it or its descendants.</div>`+materialDetailHTML(up)}
+  if(mode==='product'){const p=prod(up);if(!p)return `<div class="errbox">No product with ID "${esc(raw)}".</div>`;return `<div class="note"><b>Direction B – Product → materials.</b></div><div class="card"><h2>${esc(p.id)} – ${esc(p.name)} ${badge(p.status)}</h2><p class="small mut">Work order ${esc(p.workOrder)} · ${esc(p.customer)}</p>${productTraceHTML(p.id)}</div>`}
+  if(mode==='heat'){const mats=DB.materials.filter(m=>m.heatNumber.toLowerCase()===raw.toLowerCase());if(!mats.length)return `<div class="errbox">No material registered with heat number "${esc(raw)}".</div>`;
+    const prods=new Map();mats.forEach(m=>asgFor(m.id).filter(a=>a.status!=='Cancelled').forEach(a=>{if(!prods.has(a.productId))prods.set(a.productId,[]);prods.get(a.productId).push(a)}));
+    return `<div class="note"><b>Direction C – Heat number ${esc(raw)} → affected products.</b> ${mats.length} record(s), ${prods.size} product(s) affected.</div>
+    <div class="card"><h2>Materials from this heat (originals and all descendants)</h2>${table(['ID','Parent','Description','Stock','Status','Quality','Certificate'],mats.map(m=>[link(m.id),m.parentId?link(m.parentId):'—',esc(m.description),qty(m),badge(m.status),badge(m.qualityStatus),badge(certStatus(m))]))}</div>
+    <div class="card"><h2>Affected final products</h2>${table(['Product','Name','Status','Components from this heat'],[...prods.entries()].map(([pid,as])=>{const p=prod(pid);return [`<a onclick="go('product','${pid}')">${esc(pid)}</a>`,esc(p&&p.name),badge(p?p.status:''),as.map(a=>`${link(a.materialId)} (${esc(a.position)}, ${esc(a.status)})`).join('<br>')]}),'No product contains material from this heat yet.')}</div>`}
+  const partial=DB.materials.filter(m=>m.id.includes(up)||m.heatNumber.toLowerCase().includes(raw.toLowerCase())).slice(0,10);
+  return `<div class="errbox">No exact match for "${esc(raw)}".</div>${partial.length?`<div class="card"><h2>Similar records</h2>${table(['ID','Heat'],partial.map(m=>[link(m.id),esc(m.heatNumber)]))}</div>`:''}`}
+
+/* ---- Reports ---- */
+const REPORTS=[
+ {k:'material',t:'Material register',d:'All registered materials and child pieces with stock and certificate status.',b:()=>({h:['Material ID','Level','Parent ID','Original parent','Description','Category','Grade','Heat number','Batch','Supplier','PO','Received','Original qty','Available','Reserved','Issued','Installed','Scrapped','Unit','Location','Status','Quality','Certificate no.','Certificate status','Archived'],r:DB.materials.map(m=>{const c=certOf(m);return [m.id,ancestors(m.id).length-1,m.parentId||'',rootOf(m.id),m.description,m.category,m.grade,m.heatNumber,m.batchNumber,m.supplier,m.purchaseOrder,m.receivedDate,m.originalQuantity,m.availableStock,m.reserved,m.issued,m.installed,m.scrapped,m.unit,m.location,m.status,m.qualityStatus,c?c.certificateNumber:'',certStatus(m),m.archived?'Yes':'No']})})},
+ {k:'stock',t:'Available stock report',d:'Pieces that currently have available stock.',b:()=>({h:['Material ID','Description','Grade','Heat number','Available','Unit','Dimensions','Location','Quality'],r:DB.materials.filter(m=>!m.archived&&m.availableStock>0).map(m=>[m.id,m.description,m.grade,m.heatNumber,m.availableStock,m.unit,dimText(m),m.location,m.qualityStatus])})},
+ {k:'genealogy',t:'Child-piece & genealogy report',d:'Every piece with its parent, original material and full path.',b:()=>({h:['Material ID','Original parent','Direct parent','Depth','Full path','Direct children','Created by cut','Quantity','Unit','Status'],r:DB.materials.map(m=>[m.id,rootOf(m.id),m.parentId||'',ancestors(m.id).length-1,pathText(m.id),m.childIds.join(' | '),m.createdByCut||'',m.originalQuantity,m.unit,m.status])})},
+ {k:'cutting',t:'Cutting-operation report',d:'All cutting operations with quantities and stock effect.',b:()=>({h:['Operation','Date','Parent','Child pieces','Operator','Process','Input qty','Output qty','Scrap qty','Unit','Parent stock before','Parent stock after','Remarks'],r:DB.cuttings.map(o=>[o.id,o.date,o.parentMaterialId,o.childMaterialIds.join(' | '),o.operator,o.process,o.inputQuantity,o.outputQuantity,o.scrapQuantity,o.unit,o.parentStockBefore,o.parentStockAfter,o.remarks])})},
+ {k:'missingcert',t:'Missing-certificate report',d:'Original materials with no certificate data, and how many pieces are affected.',b:()=>({h:['Material ID','Description','Heat number','Supplier','PO','Received','Pieces affected (incl. descendants)'],r:DB.materials.filter(m=>!m.parentId&&certStatus(m)==='Missing').map(m=>[m.id,m.description,m.heatNumber,m.supplier,m.purchaseOrder,m.receivedDate,1+descendants(m.id).length])})},
+ {k:'quality',t:'Quality inspection report',d:'All inspection records (append-only).',b:()=>({h:['Inspection ID','Material ID','Date','Type','Result','Inspector','Remarks'],r:DB.inspections.map(i=>[i.id,i.materialId,i.date,i.inspectionType,i.result,i.inspector,i.remarks])})},
+ {k:'components',t:'Product component register',d:'All component assignments with status.',b:()=>({h:['Assignment','Product','Product name','Material ID','Description','Position','Qty','Unit','Assigned','Installed','Assigned by','Status'],r:DB.assignments.map(a=>[a.id,a.productId,(prod(a.productId)||{}).name||'',a.materialId,a.description,a.position,a.qty,a.unit,a.assignedDate,a.installedDate,a.assignedBy,a.status])})},
+ {k:'prodtrace',t:'Product traceability report',d:'Each product component traced to original material, heat and certificate.',b:()=>({h:['Product','Component','Position','Status','Original parent','Lineage path','Heat number','Grade','Supplier','Certificate no.','Certificate status','Last inspection','Inspection result'],r:DB.assignments.filter(a=>a.status!=='Cancelled').map(a=>{const m=mat(a.materialId);const c=certOf(m);const li=lastInspection(m.id);return [a.productId,m.id,a.position,a.status,rootOf(m.id),pathText(m.id),m.heatNumber,m.grade,m.supplier,c?c.certificateNumber:'',certStatus(m),li?li.date+' '+li.inspectionType:'',li?li.result:'']})})},
+ {k:'heat',t:'Heat-number impact report',d:'For every heat number: records, descendants and affected products.',b:()=>{const heats=[...new Set(DB.materials.map(m=>m.heatNumber))];return {h:['Heat number','Original materials','Total records','Records in stock/use','Affected products','Affected product components'],r:heats.map(h=>{const ms=DB.materials.filter(m=>m.heatNumber===h);const as=ms.flatMap(m=>asgFor(m.id)).filter(a=>a.status!=='Cancelled');return [h,ms.filter(m=>!m.parentId).map(m=>m.id).join(' | '),ms.length,ms.filter(m=>m.availableStock+m.reserved+m.issued+m.installed>0).length,[...new Set(as.map(a=>a.productId))].join(' | '),as.map(a=>a.materialId).join(' | ')]})}}}
+];
+function pReports(){const sel=REPORTS.find(r=>r.k===UI.report);
+  let prev='';if(sel){const {h,r}=sel.b();prev=`<div class="card"><div class="head" style="margin-bottom:8px"><h2 style="margin:0">${esc(sel.t)} <span class="mut small">(${r.length} row${r.length===1?'':'s'})</span></h2><button class="btn" onclick="exportReport('${sel.k}')">Export CSV</button></div>${table(h.map(esc),r.slice(0,200).map(x=>x.map(esc)),'This report has no rows yet.')}${r.length>200?'<p class="mut small">Preview shows 200 rows; the CSV contains all rows.</p>':''}</div>`}
+  return `<div class="head"><h1>Reports</h1></div><div class="grid g4" style="margin-bottom:16px">${REPORTS.map(r=>`<div class="stat ${r.k===UI.report?'or':''}"><div class="l">${esc(r.t)}</div><div class="s" style="margin:6px 0 10px">${esc(r.d)}</div><button class="btn ghost sm" onclick="UI.report='${r.k}';render()">Preview</button> <button class="btn sm" onclick="exportReport('${r.k}')">CSV</button></div>`).join('')}</div>${prev}`}
+function exportReport(k){const r=REPORTS.find(x=>x.k===k);const {h,r:rows}=r.b();download(`traceroot_${k}_${today()}.csv`,toCSV(h,rows),'text/csv');toast(`${r.t}: ${rows.length} row(s) exported.`,'ok')}
+
+/* ---- Settings ---- */
+function pSettings(){const s=DB.settings;let used=0;try{used=(localStorage.getItem(LS_KEY)||'').length}catch(e){}
+  return `<div class="head"><h1>Settings</h1></div><div class="grid g2">
+  <div class="card"><h2>General</h2><div id="st-err"></div><form novalidate onsubmit="return saveSettings(event)"><div class="form">${fin('Current operator (used in history)','operator',s.operator,{req:1})}${fin('Factory / site name','factory',s.factory)}${fin('QR record URL base (optional)','qrBase',s.qrBase,{cls:'wide',attrs:'placeholder="leave empty for TRACEROOT://MATERIAL/ID"'})}</div><p class="small mut">If you later deploy TRACEROOT to a web address, enter it here (e.g. https://traceroot.example.com) and QR codes will contain a record URL instead. Codes already engraved keep their old payload.</p><div class="mf"><button class="btn">Save settings</button></div></form></div>
+  <div class="card"><h2>Data</h2><p class="small">Stored in this browser only: ${(used/1024).toFixed(1)} KB used (browser limit is roughly 5 MB). ${DB.materials.length} materials · ${DB.cuttings.length} cuts · ${DB.products.length} products · ${DB.history.length} history events.</p>
+   <p><button class="btn" onclick="loadDemo()">Load demo data (replaces all)</button> <button class="btn ghost" onclick="loadDemo()">Reset demo</button></p><p><button class="btn danger" onclick="clearAll()">Delete ALL data</button></p>
+   <p><button class="btn ghost" onclick="exportBackup()">Export JSON backup</button> <label class="btn ghost" style="display:inline-block">Import JSON backup<input type="file" accept=".json" hidden onchange="importBackup(this)"></label> <button class="btn ghost" onclick="runIntegrity()">Run integrity check</button></p><div id="integ"></div></div></div>
+  <div class="card"><h2>Prototype limitations &amp; real-world notes</h2><ul class="small">
+   <li>This is a prototype, not a certified industrial system. It claims no compliance with any standard.</li>
+   <li>LocalStorage is local to this browser and does not synchronise between computers; it is not tamper-proof or multi-user. A production version needs authentication, role-based access, a secure database and backend, backups, audit logging and controlled document storage.</li>
+   <li>A QR code is an identifier, not proof that physical material is genuine. A QR image generated here is <b>not</b> evidence of physical engraving.</li>
+   <li>Direct marking (laser / dot-peen) must be validated for readability and suitability on the intended steel and operating conditions. Scan reliability is not guaranteed. Keep the human-readable ID as fallback.</li>
+   <li>Real factory use must follow applicable material identification, quality and safety procedures. All demo certificates, suppliers, heat numbers, inspections and products are fictional.</li></ul></div>`}
+function saveSettings(ev){ev.preventDefault();const d=formData(ev.target);if(!tr(d.operator))return showErrs('st-err',['Operator name is required.']),false;DB.settings.operator=tr(d.operator);DB.settings.factory=tr(d.factory);DB.settings.qrBase=tr(d.qrBase);save();toast('Settings saved.','ok');render();return false}
+async function loadDemo(){if(!await confirmDialog('Replace ALL current data with the fictional demo data set?'))return;seedDemo();save();refreshAllList();toast('Demo data loaded.','ok');go('dashboard')}
+async function clearAll(){if(!await confirmDialog('Delete ALL TRACEROOT data in this browser? This cannot be undone (export a backup first if unsure).'))return;const s=DB.settings;DB=emptyDB();DB.settings=s;save();refreshAllList();toast('All data deleted.','ok');go('dashboard')}
+function exportBackup(){download(`traceroot_backup_${today()}.json`,JSON.stringify(DB),'application/json')}
+function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.materials))throw new Error('Not a TRACEROOT backup (no materials list).');const n=normalizeDB(o);const errs=checkIntegrity(n);if(errs.length)throw new Error('Integrity problems: '+errs.slice(0,3).join('; '));if(!await confirmDialog(`Import ${n.materials.length} materials and replace current data?`))return;DB=n;save();refreshAllList();toast('Backup imported.','ok');go('dashboard')}catch(e){toast('Import failed: '+e.message,'err')}};r.readAsText(f)}
+function runIntegrity(){const e=checkIntegrity(DB);$('#integ').innerHTML=e.length?errBox(e):'<div class="note">Integrity check passed: parent/child links consistent, no cycles, no negative stock, assignments reference real records.</div>'}
+
+/* =====================================================================
+   DEMO DATA (fictional)
+   ===================================================================== */
+function seedDemo(){
+  DB=emptyDB();DB.demoLoaded=true;const op='Demo Operator';
+  const reg=(o)=>{const r=registerMaterial(Object.assign({demo:1,supplier:'Demo Steel Supplier (fictional)',receivedBy:'Demo Storekeeper',location:'Yard A',unit:'kg',qualityStatus:'Pending',remarks:'FICTIONAL DEMO DATA'},o));if(!r.ok)throw new Error(r.errors.join(' '));return r.material};
+  const cut=(p,kids,scrap,proc,id)=>{const r=performCutting({id,parentId:p,date:today(),operator:op,process:proc,remarks:'Demo cut',scrap,children:kids.map(([l,w,t,q])=>({length:l,width:w,thickness:t,qty:q}))});if(!r.ok)throw new Error(r.errors.join(' '));return r.op};
+  reg({id:'MAT-0001',description:'Mild steel plate',category:'plate',grade:'Example grade (demo)',heatNumber:'H45872',purchaseOrder:'PO-DEMO-1001',receivedDate:today(),length:6000,width:2000,thickness:20,qty:1000,certNumber:'MTC-45872',certIssue:today()});
+  reg({id:'MAT-0002',description:'Mild steel plate (end plate stock)',category:'plate',grade:'Example grade (demo)',heatNumber:'H45911',purchaseOrder:'PO-DEMO-1002',receivedDate:today(),length:4000,width:2000,thickness:25,qty:800,certNumber:'MTC-45911',certIssue:today(),location:'Yard B'});
+  reg({id:'MAT-0003',description:'Seamless pipe (demo)',category:'pipe',grade:'Example pipe grade (demo)',heatNumber:'H46020',purchaseOrder:'PO-DEMO-1003',receivedDate:today(),length:6000,width:0,thickness:114,qty:500,certNumber:'',location:'Rack 3'});
+  cut('MAT-0001',[[2000,1000,20,300],[2000,1000,20,250],[1500,1000,20,200]],30,'Plasma cutting','CUT-0001');
+  cut('MAT-0001-A',[[1000,1000,20,120],[1000,1000,20,120]],10,'Plasma cutting','CUT-0002');
+  cut('MAT-0002',[[1500,1000,25,250],[1500,1200,25,300]],20,'Laser cutting','CUT-0003');
+  cut('MAT-0002-B',[[1000,1000,25,100],[1000,1000,25,100]],5,'Laser cutting','CUT-0004');
+  cut('MAT-0003',[[1000,0,114,100],[1000,0,114,100],[1500,0,114,150]],10,'Band saw','CUT-0005');
+  cut('MAT-0003-C',[[600,0,114,60]],0,'Band saw','CUT-0006');
+  const insp=(m,t,r,rem)=>{const x=addInspection({materialId:m,type:t,date:today(),inspector:'Demo Inspector',result:r,remarks:rem||'Demo inspection record (fictional)'});if(!x.ok)throw new Error(x.errors.join(' '))};
+  insp('MAT-0001','Visual','Pass');insp('MAT-0001','Dimensional','Pass');insp('MAT-0002','Visual','Pass');insp('MAT-0001-C','Visual','Fail','Surface lamination found (fictional demo defect)');
+  const cc=cert(mat('MAT-0001').certificateId);updateCertificate(cc.id,{certificateNumber:cc.certificateNumber,issueDate:cc.issueDate,verificationStatus:'Verified',remarks:'Demo: marked verified by a person'});
+  const pr=(id,name,type,wo,st)=>{const r=createProduct({id,name,type,workOrder:wo,customer:'DEMO-CUSTOMER (fictional)',startDate:today(),status:st,remarks:'FICTIONAL DEMO DATA'});if(!r.ok)throw new Error(r.errors.join(' '))};
+  pr('PROD-B001','Boiler B-001','Boiler','WO-DEMO-001','In fabrication');pr('PROD-P002','Pressure Vessel PV-002','Pressure vessel','WO-DEMO-002','Planned');
+  const as=(m,p,pos,desc)=>{const r=assignComponent({materialId:m,productId:p,position:pos,description:desc,date:today(),assignedBy:op});if(!r.ok)throw new Error(r.errors.join(' '));return r.assignment};
+  const a1=as('MAT-0001-A-01','PROD-B001','Shell section 1','Shell section');const a2=as('MAT-0001-A-02','PROD-B001','Shell section 2','Shell section');
+  as('MAT-0002-B-01','PROD-B001','End plate','End plate');as('MAT-0003-C-01','PROD-B001','Support bracket','Support bracket');as('MAT-0002-A','PROD-P002','Head blank','Head blank');
+  [['issue',a1],['install',a1],['issue',a2]].forEach(([act,a])=>{const r=advanceAssignment(a.id,act,op);if(!r.ok)throw new Error(r.errors.join(' '))});
+  applyStockAction('MAT-0001-B','reserve',50,'Demo general reservation');
+}
+
+/* =====================================================================
+   NAVIGATION / RENDER
+   ===================================================================== */
+
+/* =====================================================================
+   ROLES & PERMISSIONS  –  DEMO ROLE SWITCHER (NOT AUTHENTICATION)
+   One central can() check; every mutating function below is wrapped by guard(),
+   so permissions are enforced in the logic layer and not only in the UI.
+   ===================================================================== */
+const ROLES={
+ admin:{label:'Admin',perms:['*'],desc:'Full access: material records, certificates, users/settings, reports, history and all analyses.'},
+ store:{label:'Store Manager',perms:['material.register','material.edit','stock.action','assignment.issue','analyze.missing','analyze.allocation'],desc:'Registers incoming material, reserves/issues stock, views heat numbers and certificates; runs stock and missing-certificate analysis.'},
+ production:{label:'Production Engineer',perms:['cutting.create','product.create','assignment.create','assignment.manage','product.status','analyze.gaps','analyze.heat','analyze.risk'],desc:'Records cutting, creates child pieces, views genealogy, assigns pieces to products; runs traceability and production-risk analysis.'},
+ inspector:{label:'Quality Inspector',perms:['inspection.add','cert.update','analyze.missing','analyze.quality'],desc:'Views certificates and history, records inspections, updates certificate/quality status; runs missing-certificate and quality analysis.'},
+ auditor:{label:'Auditor',perms:['analyze.*'],desc:'READ-ONLY: can view records, genealogy, certificates, inspections, reports and run analyses. Cannot create, edit or delete.'}
+};
+const PERM_LABEL={'material.register':'register materials','material.edit':'edit material records','material.archive':'archive/restore materials','stock.action':'reserve, issue, return or move stock','cutting.create':'record cutting operations','inspection.add':'record inspections','cert.update':'update certificates / quality status','product.create':'create products','product.status':'change production status','assignment.create':'assign pieces to products','assignment.issue':'issue assigned material','assignment.manage':'install, remove, scrap or cancel assignments','settings.admin':'change settings or replace/clear data'};
+const PAGE_ROLES={settings:['admin']};
+let ROLE='admin',SYS=false;
+const pageOk=p=>!PAGE_ROLES[p]||PAGE_ROLES[p].includes(ROLE);
+function can(p){if(SYS)return true;const s=ROLES[ROLE].perms;return s.includes('*')||s.includes(p)||s.some(x=>x.endsWith('.*')&&p.startsWith(x.slice(0,-1)))}
+function denyMsg(p){const who=Object.keys(ROLES).filter(r=>ROLES[r].perms.includes('*')||ROLES[r].perms.includes(p)).map(r=>ROLES[r].label);
+  const what=PERM_LABEL[p]||(p.startsWith('analyze.')?'run this analysis':p);
+  return `Not permitted: ${ROLES[ROLE].label} cannot ${what}.`+(who.length?` Roles that can: ${who.join(', ')}.`:'')+' (Demo roles only – not real authentication.)'}
+function guard(perm,fn){return function(...a){const p=typeof perm==='function'?perm(...a):perm;
+  if(!can(p)){if(a[0]&&a[0].preventDefault)a[0].preventDefault();const m=denyMsg(p);toast(m,'err');return a[0]&&a[0].preventDefault?false:{ok:false,errors:[m],denied:true}}
+  return fn.apply(this,a)}}
+function sysRun(fn){return function(...a){const o=SYS;SYS=true;try{return fn.apply(this,a)}finally{SYS=o}}}
+seedDemo=sysRun(seedDemo);
+registerMaterial=guard('material.register',registerMaterial);
+editMaterial=guard('material.edit',editMaterial);
+archiveMaterial=guard('material.archive',archiveMaterial);
+performCutting=guard('cutting.create',performCutting);
+applyStockAction=guard('stock.action',applyStockAction);
+addInspection=guard('inspection.add',addInspection);
+updateCertificate=guard('cert.update',updateCertificate);
+createProduct=guard('product.create',createProduct);
+assignComponent=guard('assignment.create',assignComponent);
+advanceAssignment=guard((aid,act)=>act==='issue'?'assignment.issue':'assignment.manage',advanceAssignment);
+setProdStatus=guard('product.status',setProdStatus);
+saveSettings=guard('settings.admin',saveSettings);
+loadDemo=guard('settings.admin',loadDemo);
+clearAll=guard('settings.admin',clearAll);
+importBackup=guard('settings.admin',importBackup);
+openMaterialForm=guard(id=>id?'material.edit':'material.register',openMaterialForm);
+openStockAction=guard('stock.action',openStockAction);
+openProductForm=guard('product.create',openProductForm);
+openCertForm=guard('cert.update',openCertForm);
+// visual hint only (buttons stay clickable so the denial message is shown)
+const UI_PERM={openMaterialForm:a=>a.trim()?'material.edit':'material.register',openStockAction:'stock.action',submitMaterial:'material.register',submitStock:'stock.action',submitCutting:'cutting.create',submitInsp:'inspection.add',submitCert:'cert.update',openCertForm:'cert.update',openProductForm:'product.create',submitProduct:'product.create',submitAssign:'assignment.create',toggleArchive:'material.archive',setProdStatus:'product.status',saveSettings:'settings.admin',loadDemo:'settings.admin',clearAll:'settings.admin',asgAct:a=>/issue/.test(a)?'assignment.issue':'assignment.manage'};
+function applyRoleUI(){document.querySelectorAll('#view [onclick],#view form[onsubmit],#view [onchange]').forEach(el=>{
+  const a=el.getAttribute('onclick')||el.getAttribute('onsubmit')||el.getAttribute('onchange')||'';const m=/^\s*(?:return\s+)?(\w+)\(([^)]*)\)/.exec(a);if(!m)return;
+  let p=UI_PERM[m[1]];if(typeof p==='function')p=p(m[2]);if(!p)return;const ok=can(p);
+  const t=el.tagName==='FORM'?el.querySelectorAll('button[type=submit],button:not([type])'):[el];
+  t.forEach(b=>{b.classList.toggle('locked',!ok);if(!ok)b.title=denyMsg(p);else b.removeAttribute('title')})})}
+function roleBar(){$('#rolebar').innerHTML=`<b>${esc(ROLES[ROLE].label)}</b> <span class="mut">(demo role)</span> – ${esc(ROLES[ROLE].desc)}`}
+function initRole(){try{const r=localStorage.getItem('traceroot.role');if(ROLES[r])ROLE=r}catch(e){}
+  $('#role-sel').innerHTML=Object.keys(ROLES).map(k=>`<option value="${k}">${ROLES[k].label}</option>`).join('');$('#role-sel').value=ROLE}
+function setRole(r){if(!ROLES[r])return;ROLE=r;try{localStorage.setItem('traceroot.role',r)}catch(e){}
+  $('#role-sel').value=r;
+  if(!pageOk(cur.page)){toast(`Switched to ${ROLES[r].label}. This role cannot open that page, returning to Dashboard.`);go('dashboard')}
+  else{render();toast(`Demo role: ${ROLES[r].label}. Records are unchanged.`,'ok')}}
+
+/* =====================================================================
+   AI ANALYZER
+   AnalyzerService is the single interface. Without a configured backend it runs
+   DEMO ANALYSIS MODE: deterministic rule-based checks on the live DB (no AI model).
+   A real model must sit behind YOUR secure backend; no API key ever lives in this file.
+   Backend contract (POST JSON {question,check,verifiedFindings:[{sev,title,ids}]}) ->
+   {summary:string, recommendations:string[]}. Its output is shown as unverified.
+   ===================================================================== */
+const SEV_RANK={High:3,Medium:2,Low:1};
+const ANALYSES=[
+ {k:'missing',t:'Missing Certificates',q:'Which materials have no linked material test certificate (MTC)?'},
+ {k:'gaps',t:'Traceability Gaps',q:'Find child pieces without a valid parent link or materials with incomplete genealogy.'},
+ {k:'quality',t:'Quality Issues',q:'List failed, pending or overdue inspections.'},
+ {k:'allocation',t:'Material Allocation',q:'Detect overallocated material or inconsistent stock quantities.'},
+ {k:'heat',t:'Heat Number Impact',q:'Which downstream pieces and final products are associated with the selected heat number?'},
+ {k:'risk',t:'Production Risk Summary',q:'Summarise recorded traceability and quality issues before material is used in production.'}];
+const OVERDUE_DAYS=14;
+const F=(sev,title,detail,ids,refs)=>({sev,title,detail,ids:[...new Set(ids||[])],refs:refs||[]});
+const activeMats=()=>DB.materials.filter(m=>!m.archived);
+const hasQty=m=>(m.availableStock+m.reserved+m.issued+m.installed)>0;
+const downQty=m=>hasQty(m)||descendants(m.id).some(d=>{const x=mat(d);return x&&hasQty(x)});
+const inUse=m=>[m.id,...descendants(m.id)].some(id=>DB.assignments.some(a=>a.materialId===id&&ACTIVE_ASG.includes(a.status)));
+const knownHeats=()=>[...new Set(DB.materials.map(m=>m.heatNumber).filter(Boolean))].sort();
+const RuleEngine={
+ missing(){const f=[],L=activeMats();const none=[],unver=[],hollow=[];
+  L.filter(m=>!m.parentId).forEach(m=>{const c=certOf(m);
+    if(!c||c.verificationStatus==='Missing')none.push(m);
+    else{if(c.verificationStatus==='Awaiting verification')unver.push(m);
+      if(c.verificationStatus==='Verified'&&!c.certificateNumber&&!c.fileReference)hollow.push(m)}});
+  if(none.length){const used=none.filter(m=>downQty(m)||inUse(m));
+    f.push(F(used.length?'High':'Medium','Parent materials with no linked or recorded certificate (MTC)',`${none.length} parent record(s) have no certificate record or one marked Missing; ${used.length} of them still have stock, downstream stock or product assignments; ${none.reduce((s,m)=>s+descendants(m.id).length,0)} downstream piece(s) inherit the gap.`,none.map(m=>m.id),
+      none.map(m=>{const c=certOf(m);return `${m.id}: ${c?c.id+' status '+c.verificationStatus:'no certificate record linked'}; heat ${m.heatNumber||'blank'}; stock ${r3(m.availableStock)} ${m.unit}`})))}
+  if(unver.length)f.push(F('Low','Certificate recorded but not verified',`${unver.length} certificate(s) are recorded as "Awaiting verification". The analyzer cannot verify them.`,unver.map(m=>m.id),unver.map(m=>`${m.id}: ${certOf(m).id} ${certOf(m).certificateNumber||'(no number)'}`)));
+  if(hollow.length)f.push(F('Medium','Certificate marked Verified but no number or file stored',`${hollow.length} certificate(s) show Verified without a certificate number or file reference.`,hollow.map(m=>m.id),hollow.map(m=>`${m.id}: ${certOf(m).id}`)));
+  const dang=L.filter(m=>m.parentId&&!cert(m.certificateId));
+  if(dang.length)f.push(F('Medium','Child pieces whose certificate link does not resolve',`${dang.length} child piece(s) point to a certificate record that does not exist.`,dang.map(m=>m.id),dang.map(m=>`${m.id}: certificateId ${m.certificateId||'empty'}`)));
+  return f},
+ gaps(){const f=[],L=activeMats();
+  const ie=checkIntegrity(DB);
+  if(ie.length)f.push(F('High','Record-integrity errors in material genealogy / assignments',`${ie.length} integrity problem(s) found by the application integrity check.`,ie.map(e=>(e.match(/MAT-[A-Z0-9-]+/)||[])[0]).filter(Boolean),ie.slice(0,25)));
+  const orph=L.filter(m=>m.parentId&&!mat(m.parentId));
+  if(orph.length)f.push(F('High','Child pieces without a valid parent record',`${orph.length} child piece(s) reference a parent ID that does not exist.`,orph.map(m=>m.id),orph.map(m=>`${m.id}: parentId ${m.parentId} not found`)));
+  const nocut=L.filter(m=>m.parentId&&!DB.cuttings.some(o=>o.childMaterialIds.includes(m.id)));
+  if(nocut.length)f.push(F('Medium','Child pieces not linked to any cutting operation',`${nocut.length} child piece(s) have a parent but no recorded cutting operation produced them.`,nocut.map(m=>m.id),nocut.map(m=>`${m.id}: parent ${m.parentId}, createdByCut ${m.createdByCut||'empty'}`)));
+  const badOp=DB.cuttings.filter(o=>!mat(o.parentMaterialId)||o.childMaterialIds.some(c=>!mat(c)));
+  if(badOp.length)f.push(F('High','Cutting operations referencing missing materials',`${badOp.length} cutting record(s) reference a parent or child that no longer exists.`,badOp.map(o=>o.parentMaterialId),badOp.map(o=>`${o.id}: parent ${o.parentMaterialId}, children ${o.childMaterialIds.join(', ')}`)));
+  const inh=L.filter(m=>m.parentId&&mat(rootOf(m.id))&&(mat(rootOf(m.id)).heatNumber!==m.heatNumber||mat(rootOf(m.id)).certificateId!==m.certificateId));
+  if(inh.length)f.push(F('Medium','Child heat number or certificate differs from root material',`${inh.length} piece(s) do not match the heat number / certificate of their root material.`,inh.map(m=>m.id),inh.map(m=>`${m.id}: heat ${m.heatNumber} / ${m.certificateId} vs root ${rootOf(m.id)} heat ${mat(rootOf(m.id)).heatNumber} / ${mat(rootOf(m.id)).certificateId}`)));
+  const noheat=L.filter(m=>!tr(m.heatNumber));
+  if(noheat.length)f.push(F('Medium','Materials with no heat number',`${noheat.length} record(s) have a blank heat number, so forward tracing by heat is impossible.`,noheat.map(m=>m.id),noheat.map(m=>m.id+': heat number blank')));
+  const unused=L.filter(m=>m.parentId&&hasQty(m)===false&&!m.childIds.length&&m.status!=='Scrapped'&&!DB.assignments.some(a=>a.materialId===m.id)&&m.status==='Fully cut');
+  if(unused.length)f.push(F('Low','Pieces marked "Fully cut" without children',`${unused.length} record(s) show no stock and no child pieces.`,unused.map(m=>m.id),unused.map(m=>m.id+': status '+m.status)));
+  return f},
+ quality(){const f=[],L=activeMats(),cut=Date.now()-OVERDUE_DAYS*864e5;
+  const fail=L.filter(m=>m.qualityStatus==='Failed'&&(hasQty(m)||inUse(m)));
+  if(fail.length)f.push(F('High','Failed quality status on material still in stock or use',`${fail.length} record(s) have quality status Failed but still hold stock or product assignments.`,fail.map(m=>m.id),fail.map(m=>{const i=lastInspection(m.id);return `${m.id}: ${i?i.id+' '+i.inspectionType+' '+i.result+' '+i.date:'no inspection record'}; stock ${r3(m.availableStock+m.reserved+m.issued+m.installed)} ${m.unit}`})));
+  const hold=L.filter(m=>m.qualityStatus==='On Hold'&&hasQty(m));
+  if(hold.length)f.push(F('Medium','Material on quality hold with live quantity',`${hold.length} record(s) are On Hold.`,hold.map(m=>m.id),hold.map(m=>m.id+': On Hold')));
+  const cond=L.filter(m=>m.qualityStatus==='Conditional'&&hasQty(m));
+  if(cond.length)f.push(F('Low','Conditionally accepted material',`${cond.length} record(s) are Conditional; the recorded condition should be reviewed.`,cond.map(m=>m.id),cond.map(m=>m.id+': Conditional')));
+  const pend=L.filter(m=>!m.parentId&&m.qualityStatus==='Pending'&&hasQty(m));
+  const od=pend.filter(m=>new Date(m.receivedDate).getTime()<cut);
+  if(od.length)f.push(F('Medium',`Inspection pending for more than ${OVERDUE_DAYS} days`,`${od.length} parent record(s) were received over ${OVERDUE_DAYS} days ago and are still Pending.`,od.map(m=>m.id),od.map(m=>`${m.id}: received ${m.receivedDate}; inspections recorded ${DB.inspections.filter(i=>i.materialId===m.id).length}`)));
+  const pr=pend.filter(m=>!od.includes(m));
+  if(pr.length)f.push(F('Low','Inspection pending (within threshold)',`${pr.length} parent record(s) await inspection.`,pr.map(m=>m.id),pr.map(m=>`${m.id}: received ${m.receivedDate}`)));
+  const mism=L.filter(m=>{const i=lastInspection(m.id);return i&&RES2Q[i.result]&&RES2Q[i.result]!==m.qualityStatus});
+  if(mism.length)f.push(F('Medium','Quality status differs from latest inspection result',`${mism.length} record(s) have a status that does not match their latest inspection.`,mism.map(m=>m.id),mism.map(m=>{const i=lastInspection(m.id);return `${m.id}: status ${m.qualityStatus}, latest ${i.id} = ${i.result}`})));
+  const fi=DB.inspections.filter(i=>i.result==='Fail');
+  if(fi.length)f.push(F('Low','Failed inspections on record',`${fi.length} inspection record(s) have result Fail (history retained).`,fi.map(i=>i.materialId),fi.map(i=>`${i.id}: ${i.materialId} ${i.inspectionType} ${i.date}`)));
+  return f},
+ allocation(){const f=[],L=activeMats(),eps=0.001;
+  const neg=DB.materials.filter(m=>BUCKETS.some(b=>!(m[b]>=0)));
+  if(neg.length)f.push(F('High','Negative or invalid stock buckets',`${neg.length} record(s) contain a negative or non-numeric quantity.`,neg.map(m=>m.id),neg.map(m=>m.id+': '+BUCKETS.map(b=>b+'='+m[b]).join(', '))));
+  const imb=DB.materials.filter(m=>{const used=DB.cuttings.filter(o=>o.parentMaterialId===m.id).reduce((s,o)=>s+o.inputQuantity,0);const sum=BUCKETS.reduce((s,b)=>s+(m[b]||0),0)+used;return Math.abs(sum-m.originalQuantity)>eps});
+  if(imb.length)f.push(F('High','Stock buckets do not add up to original quantity',`${imb.length} record(s) have available + reserved + issued + installed + removed + scrapped + cut-consumed quantity that differs from the original quantity.`,imb.map(m=>m.id),imb.map(m=>{const used=DB.cuttings.filter(o=>o.parentMaterialId===m.id).reduce((s,o)=>s+o.inputQuantity,0);return `${m.id}: original ${m.originalQuantity}, accounted ${r3(BUCKETS.reduce((s,b)=>s+(m[b]||0),0)+used)} ${m.unit}`})));
+  const over=[];const bk={Assigned:'reserved',Issued:'issued',Installed:'installed'};
+  DB.materials.forEach(m=>Object.keys(bk).forEach(s=>{const q=DB.assignments.filter(a=>a.materialId===m.id&&a.status===s).reduce((x,a)=>x+a.qty,0);if(q>m[bk[s]]+eps)over.push([m,s,q,m[bk[s]]])}));
+  if(over.length)f.push(F('High','Assignments exceed the matching stock bucket (overallocation)',`${over.length} case(s) where assigned quantity is larger than the quantity held in that stock state.`,over.map(o=>o[0].id),over.map(([m,s,q,h])=>`${m.id}: ${s} assignments total ${r3(q)} vs ${bk[s]} ${r3(h)} ${m.unit}`)));
+  const op=DB.cuttings.filter(o=>{const k=o.childMaterialIds.map(mat).filter(Boolean).reduce((s,c)=>s+c.originalQuantity,0);return Math.abs(k-o.outputQuantity)>eps});
+  if(op.length)f.push(F('Medium','Cutting output differs from child piece quantities',`${op.length} cutting operation(s) record an output that does not equal the sum of their child pieces.`,op.map(o=>o.parentMaterialId),op.map(o=>`${o.id}: output ${o.outputQuantity} ${o.unit}`)));
+  const sc=DB.cuttings.filter(o=>o.scrapQuantity>0&&o.inputQuantity>0&&o.scrapQuantity/o.inputQuantity>0.2);
+  if(sc.length)f.push(F('Low','High recorded scrap (over 20% of input)',`${sc.length} cutting operation(s) recorded unusually high scrap (assumed threshold 20%).`,sc.map(o=>o.parentMaterialId),sc.map(o=>`${o.id}: scrap ${o.scrapQuantity} of ${o.inputQuantity} ${o.unit}`)));
+  return f},
+ heat(req){const h=tr(req.heat);if(!h)return [F('Low','No heat number selected','Choose a heat number (or mention one in the question) to trace it forward.',[],[])];
+  const src=DB.materials.filter(m=>(m.heatNumber||'').toUpperCase()===h.toUpperCase());
+  if(!src.length)return [F('Low',`Heat number ${h} not found`,'No material record carries this heat number.',[],[])];
+  const ids=src.map(m=>m.id),kids=src.filter(m=>m.parentId),prods=new Map();
+  src.forEach(m=>productsForMaterial(m.id).forEach((as,pid)=>{if(!prods.has(pid))prods.set(pid,[]);prods.get(pid).push(...as.map(a=>a.id+' ('+a.materialId+', '+a.status+')'))}));
+  const bad=src.filter(m=>['Failed','On Hold'].includes(m.qualityStatus)),nc=src.filter(m=>certStatus(m)==='Missing');
+  const f=[F(bad.length?'High':nc.length?'Medium':'Low',`Heat ${h}: ${src.length} record(s), ${kids.length} cut piece(s), ${prods.size} product(s)`,`Records: ${ids.join(', ')}. ${bad.length} Failed/On Hold, ${nc.length} without certificate. This is the forward trace from recorded links only.`,ids,src.map(m=>`${m.id}: ${m.status}, quality ${m.qualityStatus}, cert ${certStatus(m)}, stock ${r3(m.availableStock)} ${m.unit}`))];
+  if(prods.size)f.push(F(bad.length?'High':'Low','Final products containing this heat',`${prods.size} product(s) have a non-cancelled assignment of material from heat ${h}.`,ids,[...prods].map(([pid,a])=>`${pid} ${prod(pid)?prod(pid).name:''}: ${a.join('; ')}`)));
+  else f.push(F('Low','No product assignments for this heat','No product assignment currently links to material of this heat number.',ids,[]));
+  return f},
+ risk(){const parts=[['Missing certificates',this.missing()],['Traceability gaps',this.gaps()],['Quality issues',this.quality()],['Allocation / stock',this.allocation()]];
+  const all=parts.flatMap(p=>p[1]);const c=s=>all.filter(x=>x.sev===s).length;
+  const hold=[...new Set(all.filter(x=>x.sev==='High').flatMap(x=>x.ids))].filter(i=>mat(i)&&hasQty(mat(i)));
+  const f=[F(c('High')?'High':c('Medium')?'Medium':'Low','Recorded issues before production use',`${c('High')} High, ${c('Medium')} Medium, ${c('Low')} Low finding(s). ${parts.map(p=>p[0]+': '+p[1].length).join('; ')}.`,hold,[`${hold.length} material(s) with live stock appear in High findings: ${hold.join(', ')||'none'}`])];
+  return f.concat(all.sort((a,b)=>SEV_RANK[b.sev]-SEV_RANK[a.sev]))},
+ RECS:{missing:['Obtain and link the original MTC for each listed heat before the material is released.','Have Quality verify certificate numbers against the physical heat marking.'],
+  gaps:['Correct broken parent/child links through the Cutting records before any further cutting.','Fill in missing heat numbers from the supplier documents.'],
+  quality:['Complete or repeat the pending inspections.','Keep Failed / On Hold material out of production until Quality dispositions it.'],
+  allocation:['Reconcile the listed quantities against a physical stock count.','Cancel or correct assignments that exceed held stock.'],
+  heat:['If a quality issue is raised against this heat, review every listed product assignment.'],
+  risk:['Resolve High findings first; re-run this summary afterwards.','Treat this list as a review aid, not a release decision.']},
+ run(type,req){req=req||{};const findings=this[type](req);const a=ANALYSES.find(x=>x.k===type);
+  const sev=findings.reduce((m,x)=>Math.max(m,SEV_RANK[x.sev]||0),1);
+  return {type,title:a.t,findings,severity:['','Low','Medium','High'][sev],noIssues:!findings.some(x=>(SEV_RANK[x.sev]||0)>=2),
+   recs:findings.length?this.RECS[type]:[],
+   scope:`${activeMats().length} active material record(s), ${DB.certificates.length} certificate(s), ${DB.inspections.length} inspection(s), ${DB.cuttings.length} cutting op(s), ${DB.products.length} product(s), ${DB.assignments.length} assignment(s)`,
+   assumptions:[`Only active (non-archived) records are checked.`,`"Overdue" means Pending for more than ${OVERDUE_DAYS} days after receipt (assumed threshold).`,`Certificate status is what users entered; authenticity of any certificate is not verified.`]}}};
+const AnalyzerService={
+ endpoint(){try{return localStorage.getItem('traceroot.ai.endpoint')||''}catch(e){return ''}},
+ setEndpoint(v){try{v?localStorage.setItem('traceroot.ai.endpoint',v):localStorage.removeItem('traceroot.ai.endpoint')}catch(e){}},
+ mode(){return this.endpoint()?'remote':'demo'},
+ async analyze(req){const local=RuleEngine.run(req.type,req);local.question=req.question;local.ranAt=now();local.role=ROLES[ROLE].label;local.heat=req.heat||'';
+  if(this.mode()==='demo'){local.mode='demo';return local}
+  const r=await fetch(this.endpoint(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:req.question,check:req.type,verifiedFindings:local.findings.map(f=>({sev:f.sev,title:f.title,ids:f.ids}))})});
+  if(!r.ok)throw new Error('AI backend returned HTTP '+r.status);
+  const j=await r.json();local.mode='remote';local.remote={summary:String(j.summary||''),recommendations:Array.isArray(j.recommendations)?j.recommendations.map(String):[]};return local}};
+function routeQuestion(q){const heat=knownHeats().find(h=>q.toUpperCase().includes(h.toUpperCase()))||'';
+  if(heat||/\bheat\b/i.test(q))return {type:'heat',heat};
+  const K=[['missing',/certificate|mtc|\bcert\b/i],['gaps',/genealog|parent|orphan|trace|link|gap/i],['quality',/inspect|quality|fail|pending|overdue|hold/i],['allocation',/alloc|stock|quantit|negative|inconsisten/i],['risk',/risk|summar|production|before/i]];
+  const k=K.find(x=>x[1].test(q));return {type:k?k[0]:'',heat:''}}
+function aiDashCard(){let txt='';try{const r=RuleEngine.run('risk',{});txt=`Latest live risk summary: <b>${r.severity}</b> – ${r.findings.length} item(s) recorded.`}catch(e){txt='Run a check on current records.'}
+  const demo=AnalyzerService.mode()==='demo';
+  return `<div class="card ai-card"><div class="aih"><div><h2>AI Analyzer <span class="badge ${demo?'b-warn':'b-blue'}">${demo?'Demo Analysis Mode – rule-based':'AI backend connected'}</span></h2><p class="mut small" style="margin:0">${txt} Checks certificates, genealogy, quality, allocation and heat numbers. Findings are record checks, not a release decision.</p></div><button class="btn" onclick="go('analyzer')">Open AI Analyzer</button></div></div>`}
+function pAnalyzer(){const demo=AnalyzerService.mode()==='demo';const heats=knownHeats();
+  const chips=ANALYSES.map(a=>`<button class="chip ${UI.aiType===a.k?'on':''} ${can('analyze.'+a.k)?'':'locked'}" title="${can('analyze.'+a.k)?esc(a.q):esc(denyMsg('analyze.'+a.k))}" onclick="aiPick('${a.k}')">${esc(a.t)}</button>`).join('');
+  return `<div class="head"><h1>AI Analyzer</h1><span class="mut small">Analyses current records · role: ${esc(ROLES[ROLE].label)}</span></div>
+  <div class="aimode ${demo?'':'remote'}">${demo?'<b>DEMO ANALYSIS MODE.</b> Deterministic rule-based checks run in your browser on the current application records. <b>This is not an AI model</b> and it cannot interpret free-form questions beyond keyword routing.':`<b>AI backend configured:</b> ${esc(AnalyzerService.endpoint())}. Record-based findings are still computed locally; model text is shown separately and is unverified.`}</div>
+  <div class="card"><h2>Ask or choose an analysis</h2>
+   <textarea id="ai-q" rows="3" placeholder="e.g. Which materials have no linked certificate? or: What is affected by heat H45872?" oninput="UI.aiType=''">${esc(UI.aiQ||'')}</textarea>
+   <div class="chips">${chips}</div>
+   <div class="filters"><label class="f"><span>Heat number (for Heat Number Impact)</span><select id="ai-heat"><option value="">– select –</option>${heats.map(h=>`<option ${h===UI.aiHeat?'selected':''}>${esc(h)}</option>`).join('')}</select></label>
+   <button class="btn" id="ai-go" onclick="aiRun()">Analyze</button><button class="btn ghost" onclick="aiClear()">Clear analysis</button></div></div>
+  <div id="ai-out">${aiResultHTML()}</div>
+  <div class="card"><h2>Connect a real AI model (later)</h2><p class="small mut">Never put an API key in this file. Host a backend that holds the key, calls the model, and returns <code>{summary, recommendations[]}</code>. Enter only that backend URL here (stored in this browser).</p>
+   ${can('settings.admin')?`<div class="filters"><label class="f"><span>Backend URL (empty = Demo Analysis Mode)</span><input id="ai-ep" value="${esc(AnalyzerService.endpoint())}" placeholder="https://your-server.example/api/analyze"></label><button class="btn" onclick="aiSaveEp()">Save</button></div>`:'<p class="small">Only Admin can change the analyzer connection.</p>'}</div>`}
+function aiResultHTML(){
+  if(!DB.materials.length)return `<div class="card"><p class="mut">Empty: there are no material records to analyse yet. Register material or load the demo data in Settings.</p></div>`;
+  if(UI.aiState==='loading')return `<div class="card"><p><span class="spin"></span> Running analysis on current records…</p></div>`;
+  if(UI.aiErr)return `<div class="errbox"><b>Analysis failed.</b> ${esc(UI.aiErr)}</div>`;
+  const r=UI.ai;if(!r)return `<div class="card"><p class="mut">No analysis yet. Choose a suggested analysis or type a question, then press Analyze.</p></div>`;
+  const sb=s=>`<span class="badge ${s==='High'?'b-err':s==='Medium'?'b-warn':'b-blue'}">${s}</span>`;
+  const ids=[...new Set(r.findings.flatMap(f=>f.ids))];
+  return `<div class="card"><div class="aih"><div><h2>${esc(r.title)} ${sb(r.severity)} <span class="badge ${r.mode==='demo'?'b-warn':'b-blue'}">${r.mode==='demo'?'Demo Analysis Mode – rule-based, not AI':'AI backend + local record checks'}</span></h2>
+   <div class="small mut">Run ${esc(fmtDT(r.ranAt))} by ${esc(r.role)}${r.heat?' · heat '+esc(r.heat):''} · Checked: ${esc(r.scope)}</div>${r.question?`<div class="small">Question: ${esc(r.question)}</div>`:''}</div>
+   <div><button class="btn ghost sm" onclick="aiExport()">Export CSV</button> <button class="btn ghost sm" onclick="aiClear()">Clear</button></div></div>
+   ${r.noIssues&&r.severity==='Low'&&!r.findings.length?'<p class="note">No issues were found by these checks in the current records. This does not mean the material is safe, compliant or certified.</p>':''}
+   <h3 style="margin-top:12px">Related material IDs</h3><p>${ids.length?ids.map(i=>mat(i)?link(i):esc(i)).join(', '):'<span class="mut">None</span>'}</p>
+   <h3>Verified record-based findings</h3><p class="small mut" style="margin:2px 0">Computed directly from stored records at the time shown above.</p>
+   ${r.findings.length?r.findings.map(f=>`<div class="finding s-${f.sev}"><div class="fh">${sb(f.sev)}<b>${esc(f.title)}</b></div><p style="margin:4px 0">${esc(f.detail)}</p>
+     ${f.ids.length?`<div class="small"><b>Material IDs:</b> ${f.ids.map(i=>mat(i)?link(i):esc(i)).join(', ')}</div>`:''}
+     ${f.refs.length?`<details open><summary class="small">Supporting records (${f.refs.length})</summary><ul class="small">${f.refs.slice(0,25).map(x=>`<li>${esc(x)}</li>`).join('')}${f.refs.length>25?`<li>… ${f.refs.length-25} more</li>`:''}</ul></details>`:''}</div>`).join(''):'<p class="mut">No findings for this check.</p>'}
+   <h3>Recommendations <span class="small mut">(suggested actions, not verified facts)</span></h3>${r.recs.length?`<ul>${r.recs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="mut">None.</p>'}
+   ${r.remote?`<h3>AI backend response <span class="small mut">(unverified model output)</span></h3><p>${esc(r.remote.summary)||'<span class="mut">(empty)</span>'}</p>${r.remote.recommendations.length?`<ul>${r.remote.recommendations.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}
+   <h3>Assumptions &amp; limits</h3><ul class="small">${r.assumptions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="disc">An empty or low-severity result never means material is safe, compliant or certified. Physical marking, test results and certificate authenticity are outside what this software can confirm.</div></div>`}
+function aiPick(k){const a=ANALYSES.find(x=>x.k===k);if(!can('analyze.'+k)){toast(denyMsg('analyze.'+k),'err');return}
+  UI.aiType=k;UI.aiQ=a.q;const q=$('#ai-q');if(q)q.value=a.q;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.textContent===a.t))}
+async function aiRun(){const q=tr($('#ai-q').value);let type=UI.aiType,heat=$('#ai-heat').value;
+  if(!DB.materials.length){$('#ai-out').innerHTML=aiResultHTML();return}
+  if(!q&&!type){toast('Enter a question or choose a suggested analysis first.','err');return}
+  if(!type){const rt=routeQuestion(q);type=rt.type;heat=heat||rt.heat;
+    if(!type){UI.aiErr='Demo Analysis Mode could not match this question to a check. Use one of the suggested analyses (it understands keywords such as certificate, parent, inspection, stock, heat, risk).';UI.ai=null;$('#ai-out').innerHTML=aiResultHTML();return}}
+  if(type==='heat'&&!heat){const kh=knownHeats().find(h=>q.toUpperCase().includes(h.toUpperCase()));heat=kh||''}
+  if(!can('analyze.'+type)){UI.aiErr='';toast(denyMsg('analyze.'+type),'err');return}
+  UI.aiHeat=heat;UI.aiQ=q;UI.aiErr='';UI.aiState='loading';$('#ai-out').innerHTML=aiResultHTML();$('#ai-go').disabled=true;
+  try{await new Promise(r=>setTimeout(r,250));UI.ai=await AnalyzerService.analyze({type,question:q,heat})}
+  catch(e){UI.ai=null;UI.aiErr=(e&&e.message)||String(e);if(AnalyzerService.mode()==='remote')UI.aiErr+=' – the backend could not be reached; no result was produced. Clear the backend URL to use Demo Analysis Mode.'}
+  UI.aiState='';const b=$('#ai-go');if(b)b.disabled=false;const o=$('#ai-out');if(o)o.innerHTML=aiResultHTML()}
+function aiClear(){UI.ai=null;UI.aiErr='';UI.aiState='';UI.aiType='';UI.aiQ='';if(cur.page==='analyzer')render();else toast('Analysis cleared.')}
+function aiSaveEp(){if(!can('settings.admin'))return toast(denyMsg('settings.admin'),'err');const v=tr($('#ai-ep').value);if(v&&!/^https?:\/\//i.test(v))return toast('Backend URL must start with http:// or https://','err');AnalyzerService.setEndpoint(v);toast(v?'Backend saved. Findings stay record-based; model text is labelled unverified.':'Back to Demo Analysis Mode.','ok');render()}
+function aiExport(){const r=UI.ai;if(!r)return;download(`traceroot_analysis_${r.type}_${today()}.csv`,toCSV(['Severity','Finding','Detail','Material IDs','Supporting records','Mode','Run at','Role'],r.findings.map(f=>[f.sev,f.title,f.detail,f.ids.join(' '),f.refs.join(' | '),r.mode==='demo'?'Demo Analysis Mode (rule-based)':'AI backend + rules',r.ranAt,r.role])),'text/csv');toast('Analysis exported.','ok')}
+
+const NAV=[['dashboard','Dashboard','▦',pDashboard],['registry','Material Registry','☰',pRegistry],['qr','QR Identification','▣',pQR,()=>{}],['genealogy','Material Genealogy','⑂',pGenealogy],['cutting','Cutting & Piece Creation','✂',pCutting,afterCutting],['inventory','Inventory & Stock','▤',pInventory],['certs','Certificates & Quality','✓',pCerts],['products','Product Traceability','⚙',pProducts],['search','Traceability Search','⌕',pSearch],['analyzer','AI Analyzer','✦',pAnalyzer],['reports','Reports','⎙',pReports],['settings','Settings','⚒',pSettings]];
+const HIDDEN={detail:['Material record',pDetail],cutsummary:['Cutting summary',pCutSummary],product:['Product',pProduct]};
+let cur={page:'dashboard',arg:''};
+function go(p,a){const h='#/'+p+(a?'/'+encodeURIComponent(a):'');if(location.hash===h)route();else location.hash=h}
+function route(){const m=/^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash);cur={page:m?m[1]:'dashboard',arg:m&&m[2]?decodeURIComponent(m[2]):''};if(!NAV.some(n=>n[0]===cur.page)&&!HIDDEN[cur.page])cur.page='dashboard';if(!pageOk(cur.page)){toast(`${ROLES[ROLE].label} cannot open this page. Switch the demo role to access it.`,'err');cur.page='dashboard';cur.arg=''}render(true)}
+function render(top){
+  stopScan();document.body.classList.remove('navopen');
+  const n=NAV.find(x=>x[0]===cur.page);const h=HIDDEN[cur.page];
+  $('#view').innerHTML=(n?n[3]:h[1])(cur.arg);
+  $('#page-title').textContent=n?n[1]:h[0];
+  $('#nav').innerHTML=NAV.filter(x=>pageOk(x[0])).map(x=>`<a class="${x[0]===cur.page?'on':''}" onclick="go('${x[0]}')"><span class="ic">${x[2]}</span>${x[1]}</a>`).join('');
+  $('#demo-tag').innerHTML=DB.demoLoaded?'<span class="demo-tag">DEMO DATA – FICTIONAL</span>':'';
+  $('#sfoot').innerHTML=`Operator: <b>${esc(DB.settings.operator)}</b><br>Role: <b>${esc(ROLES[ROLE].label)}</b> (demo)<br>Prototype · browser storage only`;
+  if(n&&n[4])n[4]();
+  applyRoleUI();roleBar();
+  if(top)window.scrollTo(0,0);
+}
+function quickLookup(){const id=parseScan($('#quick').value);if(!id)return;if(!mat(id))return toast(`No material "${id}" found.`,'err');$('#quick').value='';go('detail',id)}
+
+/* ---------------- boot ---------------- */
+(function boot(){
+  const had=load();
+  if(!had||!DB.materials.length&&!DB.demoLoaded&&!localStorage.getItem(LS_KEY+'.seen')){ if(!had){try{seedDemo();save()}catch(e){console.error(e);DB=emptyDB()}} }
+  try{localStorage.setItem(LS_KEY+'.seen','1')}catch(e){}
+  refreshAllList();initRole();
+  window.addEventListener('hashchange',route);
+  window.addEventListener('afterprint',()=>{$('#printArea').innerHTML=''});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+  route();
+})();
+</script>
+</body>
+</html>

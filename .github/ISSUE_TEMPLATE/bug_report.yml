@@ -1,0 +1,35 @@
+name: Bug Report
+description: Report a bug or defect in TRACEROOT 2.0
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: area
+    attributes:
+      label: Module / Page
+      placeholder: "e.g., Nesting Studio, Cost Calculator, Dispatch, Traceability"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS (macOS ARM64 / Windows / Ubuntu), Docker version, commit SHA"
+    validations:
+      required: false

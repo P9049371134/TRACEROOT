@@ -1,0 +1,122 @@
+name: traceroot
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-traceroot}
+      POSTGRES_USER: ${POSTGRES_USER:-traceroot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_dev_only}
+    volumes:
+      - traceroot_pgdata:/var/lib/postgresql/data
+    # Bind PostgreSQL exclusively to localhost for local development safety.
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-traceroot} -d ${POSTGRES_DB:-traceroot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - traceroot_internal
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-traceroot}:${POSTGRES_PASSWORD:-change_me_local_dev_only}@db:5432/${POSTGRES_DB:-traceroot}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - traceroot_internal
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_NAME: ${APP_NAME:-TRACEROOT 2.0}
+      APP_VERSION: ${APP_VERSION:-2.0.0-alpha.1}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      BUILD_COMMIT: ${BUILD_COMMIT:-local}
+      DOCS_ENABLED: ${DOCS_ENABLED:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-traceroot}:${POSTGRES_PASSWORD:-change_me_local_dev_only}@db:5432/${POSTGRES_DB:-traceroot}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-10}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-lax}
+      SESSION_IDLE_TIMEOUT_MINUTES: ${SESSION_IDLE_TIMEOUT_MINUTES:-60}
+      SESSION_ABSOLUTE_TIMEOUT_HOURS: ${SESSION_ABSOLUTE_TIMEOUT_HOURS:-12}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_WINDOW_MINUTES: ${LOGIN_WINDOW_MINUTES:-15}
+      LOGIN_LOCKOUT_MINUTES: ${LOGIN_LOCKOUT_MINUTES:-15}
+      INVITATION_TTL_HOURS: ${INVITATION_TTL_HOURS:-72}
+      PASSWORD_MIN_LENGTH: ${PASSWORD_MIN_LENGTH:-10}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-INR}
+      DEFAULT_LENGTH_UNIT: ${DEFAULT_LENGTH_UNIT:-mm}
+      DEFAULT_WEIGHT_UNIT: ${DEFAULT_WEIGHT_UNIT:-kg}
+      DEFAULT_AREA_UNIT: ${DEFAULT_AREA_UNIT:-mm2}
+      DISPLAY_TIMEZONE: ${DISPLAY_TIMEZONE:-Asia/Kolkata}
+      STORAGE_TIMEZONE: ${STORAGE_TIMEZONE:-UTC}
+      DOCUMENT_STORAGE_PATH: /app/data/documents
+      DOCUMENT_MAX_SIZE_BYTES: ${DOCUMENT_MAX_SIZE_BYTES:-15728640}
+    volumes:
+      - traceroot_docs:/app/data/documents
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - traceroot_internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api/v1}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - traceroot_internal
+
+volumes:
+  traceroot_pgdata:
+    name: traceroot_pgdata
+  traceroot_docs:
+    name: traceroot_docs
+
+networks:
+  traceroot_internal:
+    name: traceroot_internal
+    driver: bridge
